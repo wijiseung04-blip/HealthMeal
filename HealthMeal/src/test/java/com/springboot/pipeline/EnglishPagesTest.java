@@ -73,10 +73,10 @@ class EnglishPagesTest {
 				"/meals", "/meals?situation=CONVENIENCE&goal=LOW_SUGAR", "/meals?situation=EATING_OUT&goal=", "/meals?situation=HOME&goal=HIGH_FIBER",
 				"/mypage", "/mypage/profile", "/mypage/goals", "/mypage/health/new", loc, "/myrecipes/new", my, my + "/../" ,
 				"/recipes/999999", "/login", "/signup", "/game");
-		// 한국어 문구 목록: messages_ko 값과 sentences_en의 한국어 고정 부분 (공공 데이터 이름과 겹치는 짧은 낱말은 뺀다)
+		// 한국어 문구 목록: messages(기본·한국어) 값과 sentences_en의 한국어 고정 부분 (공공 데이터 이름과 겹치는 짧은 낱말은 뺀다)
 		Set<String> korean = new LinkedHashSet<>();
 		var props = new java.util.Properties();
-		try (var in = new java.io.InputStreamReader(getClass().getResourceAsStream("/messages/messages_ko.properties"), java.nio.charset.StandardCharsets.UTF_8)) {
+		try (var in = new java.io.InputStreamReader(getClass().getResourceAsStream("/messages/messages.properties"), java.nio.charset.StandardCharsets.UTF_8)) {
 			props.load(in);
 		}
 		for (String v : props.stringPropertyNames().stream().map(props::getProperty).toList()) {

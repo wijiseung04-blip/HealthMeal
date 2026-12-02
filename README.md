@@ -221,7 +221,7 @@ ALTER TABLE users DROP COLUMN email;
 
 | 대상 | 방식 | 위치 |
 | --- | --- | --- |
-| 화면 고정 문구 (제목·버튼·표 머리글·안내) | 메시지 리소스 `#{키}` | `resources/messages/messages_ko.properties`, `messages_en.properties` |
+| 화면 고정 문구 (제목·버튼·표 머리글·안내) | 메시지 리소스 `#{키}` | `resources/messages/messages.properties`(기본·한국어), `messages_en.properties` |
 | 입력 오류 메시지 | 제약 애너테이션 `message="{키}"` | 같은 파일 (`config/ValidationConfig`) |
 | 서버가 계산하며 만든 문장 (추천 이유, 목표 근거, 검진 판정, 감량·대체 설명, 알림) | 문장 틀 `{0}`에 숫자·이름을 끼워 번역 `${@tr.t(...)}` | `resources/messages/sentences_en.txt` (`i18n/Translator`) |
 | 공공 데이터 이름 (영양소·분류·조리법·단위) | 직접 만든 사전 `${@tr.d(...)}` | `resources/messages/data_en.csv` |
@@ -426,7 +426,7 @@ MySQL의 `foods`, `nutrition_definitions`, `food_nutrients`, `data_versions`에 
 | 규칙 | 15문제, 목숨 3개, 시간 초과는 오답. 점수 = (100 + 남은 초 × 10) × 콤보 배율(연속 정답마다 +0.1, 최대 2배) × 난이도 배율 |
 | 결과 | 1일 기준치(식약처 영양성분 기준치) 대비 % 막대, 최고 기록(영양소×난이도별, 브라우저 `localStorage`), 틀린 문제 복습, 해당 목표의 식사 조합 추천으로 이동 |
 | 조작 | 마우스·터치, 키보드 `1`/`←`, `2`/`→`, `Enter` |
-| 대기 화면 | 검진 파일을 읽는 두 경우 모두 같은 대기 화면(`health/ai-wait.html`)에 게임을 넣었다: **PDF 수치 읽기**(`/mypage/health/extract`)와 **사진 AI 판독**(`/mypage/health/ai/wait`). 게임 아래에 읽기 경과 시간이 보이고, 끝나면 "수치 읽기가 끝났습니다 / 판독이 끝났습니다"와 **게임 끝내고 결과 보기** 버튼이 나온다(누르면 점수를 기록하고 결과 화면으로). **자동으로 넘어가지 않고 항상 버튼을 눌러야** 결과로 간다(이미 읽은 파일도 같음, 게임을 안 했으면 버튼 이름은 "결과 보기") |
+| 대기 화면 | 검진 파일을 읽는 두 경우 모두 같은 대기 화면(`health/wait.html`)에 게임을 넣었다: **PDF 수치 읽기**(`/mypage/health/extract`)와 **사진 AI 판독**(`/mypage/health/ai/wait`). 게임 아래에 읽기 경과 시간이 보이고, 끝나면 "수치 읽기가 끝났습니다 / 판독이 끝났습니다"와 **게임 끝내고 결과 보기** 버튼이 나온다(누르면 점수를 기록하고 결과 화면으로). **자동으로 넘어가지 않고 항상 버튼을 눌러야** 결과로 간다(이미 읽은 파일도 같음, 게임을 안 했으면 버튼 이름은 "결과 보기") |
 
 게임 규칙 시험(브라우저 없이): `node src/test/js/nutrition-game.test.js`
 
@@ -733,4 +733,4 @@ sequenceDiagram
 | `dto` | 폼 객체와 검증 |
 | `config` | 보안, 검진 수치 암호화, 다국어(`MessageConfig`), 유효성 메시지(`ValidationConfig`), 인터셉터 등록(`LoggingConfig`) |
 
-파일 하나하나의 설명(메인 111 · 테스트 29 · 리소스 32): [docs/code-files.md](docs/code-files.md)
+파일 하나하나의 설명(메인 112 · 테스트 29 · 리소스 37): [docs/code-files.md](docs/code-files.md)
