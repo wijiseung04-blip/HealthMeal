@@ -78,7 +78,7 @@ final class AiTranslate {
 						if (!v.isEmpty()) names.add(v.replace("\n", " ").trim()); // RecipeLoader가 저장하는 형태와 같게
 					}
 				});
-				case "tip" -> RecipeRaw.load(Collector.RAW.resolve("cookrcp01")).forEach(r -> names.add(r.path("RCP_NA_TIP").asString("").trim()));
+				case "tip" -> RecipeRaw.load(Collector.RAW.resolve("cookrcp01")).forEach(r -> names.add(com.springboot.i18n.Translator.key(r.path("RCP_NA_TIP").asString("")))); // 번역 파일은 한 줄로 저장되므로 같은 모양으로 (줄바꿈 때문에 이미 번역한 팁을 다시 보내지 않게)
 				default -> throw new IllegalArgumentException("모르는 종류: " + type + " (recipe, ingredient, meal, food, step, tip)");
 			}
 			names.removeIf(n -> n.isBlank() || n.chars().noneMatch(c -> c >= '가' && c <= '힣'));

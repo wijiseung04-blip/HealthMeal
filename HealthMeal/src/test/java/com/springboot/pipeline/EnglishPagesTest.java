@@ -97,6 +97,13 @@ class EnglishPagesTest {
 			java.util.regex.Matcher forms = java.util.regex.Pattern.compile("(?s)<form[^>]*method=\"post\".*?</form>").matcher(html);
 			while (forms.find()) if (!forms.group().contains("name=\"_csrf\"")) leftovers.add(p + " → CSRF 토큰 없는 폼: " + forms.group().substring(0, Math.min(120, forms.group().length())));
 		}
+		// 레시피 상세의 조리 순서·저염 팁은 번역 파일(translations-en.csv)로 영어
+		String detail = mvc.perform(get("/recipes/" + recipe).session(s)).andReturn().getResponse().getContentAsString();
+		for (String step : jdbc.queryForList("SELECT description FROM recipe_steps WHERE recipe_id = ?", String.class, recipe)) {
+			org.assertj.core.api.Assertions.assertThat(detail).as("조리 순서가 한국어로 남음").doesNotContain(step.replaceFirst("^[0-9]+[.)] *", ""));
+		}
+		String tip = jdbc.queryForObject("SELECT sodium_tip FROM recipes WHERE id = ?", String.class, recipe);
+		if (tip != null) org.assertj.core.api.Assertions.assertThat(detail).as("저염 팁이 한국어로 남음").doesNotContain(tip);
 		// 영어 게임: 문제 재료는 번역이 있는 이름만, 화면 문구(JSON)도 영어
 		String deck = mvc.perform(get("/api/game/foods").param("nutrient", "SODIUM").session(s)).andReturn().getResponse().getContentAsString();
 		org.assertj.core.api.Assertions.assertThat(deck).contains("\"foods\":[{").doesNotContainPattern("[가-힣]");
