@@ -5,9 +5,12 @@ import com.springboot.nutrition.NutritionEngine.Item;
 import com.springboot.nutrition.NutritionEngine.Result;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.*;
 
 /** DB의 레시피 재료와 식품 영양성분으로 계산 엔진을 실행한다 */
@@ -36,8 +39,13 @@ public class RecipeNutritionService {
 				FROM recipe_ingredients ri LEFT JOIN foods f ON f.id = ri.food_id
 				WHERE ri.recipe_id = ? AND ri.parse_status <> 'NON_FOOD'
 				ORDER BY ri.position""",
-				(rs, i) -> new IngredientLine(rs.getString(1), rs.getString(2), (Double) rs.getObject(3), rs.getString(4),
-						"UNMATCHED".equals(rs.getString(7)) ? null : rs.getString(5), rs.getString(6), rs.getString(7), rs.getString(8)),
+				new RowMapper<IngredientLine>() {
+					@Override
+					public IngredientLine mapRow(ResultSet rs, int rowNum) throws SQLException {
+						return new IngredientLine(rs.getString(1), rs.getString(2), (Double) rs.getObject(3), rs.getString(4),
+								"UNMATCHED".equals(rs.getString(7)) ? null : rs.getString(5), rs.getString(6), rs.getString(7), rs.getString(8));
+					}
+				},
 				recipeId);
 
 		List<Item> items = lines.stream().map(l -> new Item(l.rawText(), l.foodCode(), l.grams())).toList();

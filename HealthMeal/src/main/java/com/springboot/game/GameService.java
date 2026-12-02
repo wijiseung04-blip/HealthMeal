@@ -3,8 +3,11 @@ package com.springboot.game;
 import com.springboot.i18n.Translator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.*;
 
 /**
@@ -52,8 +55,13 @@ public class GameService {
 		// 열 이름은 enum에서만 온다 (요청 값이 SQL에 들어가지 않음)
 		List<Food> rows = jdbc.query("SELECT id, name, maker, situation, serving_grams, " + n.column
 						+ " FROM meal_items WHERE " + n.column + " > 0 ORDER BY RAND() LIMIT " + (DECK_SIZE * 2),
-				(rs, i) -> new Food(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getString(4),
-						(Double) rs.getObject(5), rs.getDouble(6)));
+				new RowMapper<Food>() {
+					@Override
+					public Food mapRow(ResultSet rs, int rowNum) throws SQLException {
+						return new Food(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getString(4),
+								(Double) rs.getObject(5), rs.getDouble(6));
+					}
+				});
 		boolean english = translator.english();
 		Set<String> seen = new HashSet<>();
 		List<Food> out = new ArrayList<>();

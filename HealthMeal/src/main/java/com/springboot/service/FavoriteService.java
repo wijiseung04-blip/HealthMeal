@@ -3,9 +3,12 @@ package com.springboot.service;
 import com.springboot.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -66,8 +69,13 @@ public class FavoriteService {
 						SELECT f.id, r.id, f.recipe_name, r.category, f.created_at
 						FROM recipe_favorites f JOIN users u ON u.id = f.member_id LEFT JOIN recipes r ON r.seq = f.recipe_seq
 						WHERE u.username = ? ORDER BY f.created_at DESC, f.id DESC""",
-				(rs, i) -> new Row(rs.getLong(1), (Long) rs.getObject(2), rs.getString(3), rs.getString(4),
-						rs.getTimestamp(5).toLocalDateTime()), username);
+				new RowMapper<Row>() {
+					@Override
+					public Row mapRow(ResultSet rs, int rowNum) throws SQLException {
+						return new Row(rs.getLong(1), (Long) rs.getObject(2), rs.getString(3), rs.getString(4),
+								rs.getTimestamp(5).toLocalDateTime());
+					}
+				}, username);
 	}
 
 	public boolean delete(String username, Long favoriteId) {

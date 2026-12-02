@@ -8,9 +8,12 @@ import com.springboot.repository.RecipeRepository;
 import com.springboot.service.MealPlanner.Food;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -40,9 +43,14 @@ public class SavedMealService {
 			List<Food> f = jdbc.query("""
 							SELECT id, slot, name, maker, serving_grams, energy, protein, fat, carbohydrate, sugar, sodium, source_code, saturated_fat, fiber
 							FROM meal_items WHERE id = ? AND situation = ?""",
-					(rs, i) -> new Food(rs.getLong(1), Slot.valueOf(rs.getString(2)), rs.getString(3), rs.getString(4), (Double) rs.getObject(5),
-							rs.getDouble(6), (Double) rs.getObject(7), (Double) rs.getObject(8), (Double) rs.getObject(9), (Double) rs.getObject(10),
-							rs.getDouble(11), rs.getString(12), (Double) rs.getObject(13), (Double) rs.getObject(14)),
+					new RowMapper<Food>() {
+						@Override
+						public Food mapRow(ResultSet rs, int rowNum) throws SQLException {
+							return new Food(rs.getLong(1), Slot.valueOf(rs.getString(2)), rs.getString(3), rs.getString(4), (Double) rs.getObject(5),
+									rs.getDouble(6), (Double) rs.getObject(7), (Double) rs.getObject(8), (Double) rs.getObject(9), (Double) rs.getObject(10),
+									rs.getDouble(11), rs.getString(12), (Double) rs.getObject(13), (Double) rs.getObject(14));
+						}
+					},
 					id, situation.name());
 			if (f.isEmpty()) return Optional.empty();
 			foods.add(f.getFirst());
@@ -73,8 +81,13 @@ public class SavedMealService {
 		List<Row> rows = jdbc.query("""
 						SELECT s.id, s.situation, s.goal, s.items, s.energy, s.sodium, s.protein, s.saved_at
 						FROM saved_meals s JOIN users u ON u.id = s.member_id WHERE u.username = ? ORDER BY s.saved_at DESC""",
-				(rs, i) -> new Row(rs.getLong(1), Situation.valueOf(rs.getString(2)), rs.getString(3) == null ? null : NutritionGoal.valueOf(rs.getString(3)),
-						parse(rs.getString(4)), rs.getDouble(5), rs.getDouble(6), rs.getDouble(7), rs.getTimestamp(8).toLocalDateTime()),
+				new RowMapper<Row>() {
+					@Override
+					public Row mapRow(ResultSet rs, int rowNum) throws SQLException {
+						return new Row(rs.getLong(1), Situation.valueOf(rs.getString(2)), rs.getString(3) == null ? null : NutritionGoal.valueOf(rs.getString(3)),
+								parse(rs.getString(4)), rs.getDouble(5), rs.getDouble(6), rs.getDouble(7), rs.getTimestamp(8).toLocalDateTime());
+					}
+				},
 				username);
 		// 직접 조리 품목은 지금의 레시피 id로 연결 (다시 적재해도 레시피 번호로 찾는다)
 		Set<String> seqs = new HashSet<>();

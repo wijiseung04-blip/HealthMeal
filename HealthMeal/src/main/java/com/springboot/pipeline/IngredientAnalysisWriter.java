@@ -4,8 +4,11 @@ import com.springboot.nutrition.IngredientAnalysis;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -41,8 +44,13 @@ public class IngredientAnalysisWriter {
 						SELECT ri.id, ri.recipe_id, ri.name, f.code, f.group_name, ri.grams, f.id
 						FROM recipe_ingredients ri LEFT JOIN foods f ON f.id = ri.food_id
 						WHERE ri.parse_status <> 'NON_FOOD' AND (ri.match_grade IS NULL OR ri.match_grade <> 'UNMATCHED')""" + where + " ORDER BY ri.recipe_id, ri.position",
-				(rs, i) -> new Row(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getString(4), rs.getString(5),
-						(Double) rs.getObject(6), (Long) rs.getObject(7)));
+				new RowMapper<Row>() {
+					@Override
+					public Row mapRow(ResultSet rs, int rowNum) throws SQLException {
+						return new Row(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getString(4), rs.getString(5),
+								(Double) rs.getObject(6), (Long) rs.getObject(7));
+					}
+				});
 		Map<Long, List<String>> steps = new HashMap<>();
 		jdbc.query("SELECT recipe_id, description FROM recipe_steps" + (recipeId == null ? "" : " WHERE recipe_id = " + recipeId) + " ORDER BY recipe_id, step_no",
 				rs -> {
