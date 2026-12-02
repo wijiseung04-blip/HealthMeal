@@ -76,7 +76,7 @@ public class HealthController {
 		model.addAttribute("fileId", fileId);
 		model.addAttribute("statusUrl", statusUrl);
 		model.addAttribute("formUrl", formUrl);
-		return "health/ai-wait";
+		return "health/wait";
 	}
 
 	@GetMapping(value = "/ai/status", produces = "application/json")

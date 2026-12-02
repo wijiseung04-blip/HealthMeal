@@ -3,7 +3,7 @@
 `HealthMeal/` 아래 모든 코드 파일을 한 줄씩 설명한다. 패키지 경로는 `src/main/java/com/springboot/` 기준이다.
 전체 연결 구조(그림)는 [README의 코드 연결 구조](../README.md#코드-연결-구조), 수업 자료(3~14장)와의 대응은 [course-alignment.md](course-alignment.md)를 본다.
 
-- 메인 Java 111개 · 테스트 29개(Java 28 + JS 1) · 리소스(설정·메시지·템플릿·정적 파일) 32개
+- 메인 Java 112개 · 테스트 29개(Java 28 + JS 1) · 리소스(설정·메시지·템플릿·정적 파일·이미지) 37개
 - 장 표시(8장, 9장 …)는 수업 자료 해당 장의 방식으로 만든 파일이다.
 
 ## 1. 진입점
@@ -56,6 +56,7 @@
 | `MealPlanner.java` | 한 끼 목표(열량·나트륨·단백질·당·포화지방·식이섬유) 안의 조합을 찾는 순수 계산. 후보를 추린 뒤 조합 평가 |
 | `SavedMealService.java` | 마음에 드는 식사 조합을 마이페이지에 저장 |
 | `PersonalGoalService.java` | 프로필 → 하루 기준(KDRI), 검진 → 목표 항목. 회원이 고친 항목은 다시 만들 때 유지 |
+| `CheckupJobs.java` | 검진 파일 읽기 백그라운드 작업 묶음: 회원당 한 건, 상태(NONE·RUNNING·DONE·FAILED), 결과는 파일별 30분 메모리 캐시. PDF 읽기·AI 판독이 같은 규칙으로 쓴다 |
 | `HealthCheckupService.java` | 검진 PDF 규칙 추출(백그라운드) / 사진 AI 판독(백그라운드, 최대 5분) → 사용자 확인 → 암호화 저장 → 판정·목표 추천 |
 | `CheckupFileService.java` | 검진 파일(PDF·JPEG·PNG·WEBP) 업로드·다운로드·삭제. 파일 시그니처 확인, 공개 폴더 밖 임의 이름 저장 |
 
@@ -207,7 +208,7 @@
 | `application.properties` | DB·업로드·메시지·로그 설정. `.env`를 읽어 환경변수로 키를 받는다 |
 | `checkup-rules.csv` | 검진 판정 기준값과 출처 |
 | `logging/log4j2.xml` | 12장 Log4j2: 콘솔 + `logs/monitor.log` |
-| `messages/messages.properties`, `messages_ko.properties`, `messages_en.properties` | 8장 화면 고정 문구(한국어·영어) |
+| `messages/messages.properties`, `messages_en.properties` | 8장 화면 고정 문구 — 기본(한국어)·영어. 강의 8장처럼 기본 파일이 한국어를 맡는다 |
 | `messages/sentences_en.txt` | 서버가 만드는 문장의 영어 틀 (TAB 구분, `{0}`) |
 | `messages/data_en.csv` | 영양소·분류·조리법·단위·부위 등 데이터 이름 영어 사전 |
 | `static/css/style.css` | 전체 화면 스타일 |
@@ -227,22 +228,24 @@
 | `templates/mypage.html` | 마이페이지(프로필·저장 목록·즐겨찾기·검진 파일) |
 | `templates/goals/profile.html` / `goals.html` | 프로필 입력 / 개인 영양 목표 |
 | `templates/health/form.html` | 검진 수치 확인·입력 |
-| `templates/health/ai-wait.html` | PDF 수치 읽기·사진 AI 판독 공용 대기 화면(`mode`: pdf/ai): 위에 영양 퀴즈 게임, 아래에 읽기 경과. 끝나면 알림과 "게임 끝내고 결과 보기" 버튼 |
+| `templates/health/wait.html` | PDF 수치 읽기·사진 AI 판독 공용 대기 화면(`mode`: pdf/ai): 위에 영양 퀴즈 게임, 아래에 읽기 경과. 끝나면 알림과 "게임 끝내고 결과 보기" 버튼 |
 | `templates/health/result.html` | 검진 판정과 추천 목표 |
 | `templates/error/404.html`, `common.html`, `recipe.html` | 11장 오류 화면 (없는 페이지, 공통 오류, 없는 레시피) |
 
-## 13. 합칠 수 있는 파일 제안 (제안만, 아직 합치지 않음)
+## 13. 합칠 수 있는 파일 제안
 
 비슷한 역할이거나 내용이 겹치는 파일을 묶어 보고, 합쳤을 때의 이점과 위험으로 권장 여부를 정했다.
 권장: ◎ 합치는 것을 권함 · ○ 해도 좋음(이득 작음) · ✕ 나눠 두는 편이 나음
 
 ### 합치기를 권하는 것
 
+◎ 세 건은 반영했다 (완료 표시).
+
 | 대상 | 이유 | 합치면 좋은 점 | 위험 | 권장 |
 |---|---|---|---|---|
-| `messages/messages.properties` + `messages_ko.properties` | 두 파일 내용이 완전히 같다 (한국어 기본값) | 문구를 고칠 때 한 곳만 고친다. 한쪽만 고쳐 어긋날 일이 없다 | `messages_ko.properties`를 읽는 `EnglishPagesTest`를 함께 고쳐야 한다 | ◎ |
-| `HealthCheckupService` 안의 AI 판독 작업 / PDF 수치 읽기 작업 코드 | 작업 시작·상태·캐시(30분) 코드가 거의 같다 | 한 개의 작은 "백그라운드 작업" 도우미로 묶으면 코드가 줄고 같은 규칙(회원당 1건, 만료)이 보장된다 | 동작이 같은지 테스트(`HealthCheckupFlowTest`)로 확인 필요 | ◎ |
-| `templates/health/ai-wait.html` (이름 바꾸기) | PDF·AI 공용 대기 화면이 되었는데 이름은 AI 전용 | 파일 이름이 역할과 맞는다 (`health/wait.html`) | 컨트롤러 반환값 2곳만 바꾸면 됨 | ◎ |
+| `messages/messages.properties` + `messages_ko.properties` | 두 파일 내용이 완전히 같다 (한국어 기본값) | 문구를 고칠 때 한 곳만 고친다. 한쪽만 고쳐 어긋날 일이 없다 | `messages_ko.properties`를 읽는 `EnglishPagesTest`를 함께 고쳐야 한다 | ◎ **완료** — `messages.properties`(기본·한국어)만 남김, 강의 8장 방식 |
+| `HealthCheckupService` 안의 AI 판독 작업 / PDF 수치 읽기 작업 코드 | 작업 시작·상태·캐시(30분) 코드가 거의 같다 | 한 개의 작은 "백그라운드 작업" 도우미로 묶으면 코드가 줄고 같은 규칙(회원당 1건, 만료)이 보장된다 | 동작이 같은지 테스트(`HealthCheckupFlowTest`)로 확인 필요 | ◎ **완료** — `service/CheckupJobs` |
+| `templates/health/ai-wait.html` (이름 바꾸기) | PDF·AI 공용 대기 화면이 되었는데 이름은 AI 전용 | 파일 이름이 역할과 맞는다 (`health/wait.html`) | 컨트롤러 반환값 2곳만 바꾸면 됨 | ◎ **완료** |
 | `checkup/CheckupExtractorCli.java` → `pipeline/ImportData`의 한 단계 | 웹과 따로 실행하는 프로그램 진입점이 두 개(`importData`, `extractCheckup`) | 실행 방법이 하나로 통일된다 (`importData --args="extract-checkup 파일"`) | `build.gradle`의 `extractCheckup` 작업과 README 실행법을 바꿔야 한다 | ○ |
 | `templates/error/recipe.html` + `error/404.html` | 둘 다 "찾을 수 없음" 화면이고 레시피 쪽만 요청한 레시피 번호·주소를 더 보여 준다 | 오류 화면 하나에 제목·안내 문구만 넘기면 된다 | 11장 `@ExceptionHandler`로 전용 화면을 보여 주는 예시가 사라진다 (수업 대응 문서에 영향) | ○ |
 | `static/js/loading.js` + `static/js/favorite.js` | 둘 다 30줄 안팎의 작은 화면 보조 스크립트 | 파일 요청 1개 감소 | 이득이 매우 작고, 쓰는 화면이 달라 필요 없는 코드를 받게 된다 | ○ (하지 않아도 됨) |
