@@ -11,9 +11,12 @@ import com.springboot.goal.GoalRules.Sex;
 import com.springboot.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.time.Year;
@@ -59,15 +62,18 @@ public class PersonalGoalService {
 		List<ProfileForm> rows = jdbc.query("""
 						SELECT p.birth_year, p.sex, p.height_cm, p.weight_kg, p.activity, p.excluded_foods
 						FROM member_profiles p JOIN users u ON u.id = p.member_id WHERE u.username = ?""",
-				(rs, i) -> {
-					ProfileForm f = new ProfileForm();
-					f.setBirthYear((Integer) rs.getObject(1));
-					f.setSex(rs.getString(2));
-					f.setHeightCm((Double) rs.getObject(3));
-					f.setWeightKg((Double) rs.getObject(4));
-					f.setActivity(rs.getString(5));
-					f.setExcludedFoods(rs.getString(6));
-					return f;
+				new RowMapper<ProfileForm>() {
+					@Override
+					public ProfileForm mapRow(ResultSet rs, int rowNum) throws SQLException {
+						ProfileForm f = new ProfileForm();
+						f.setBirthYear((Integer) rs.getObject(1));
+						f.setSex(rs.getString(2));
+						f.setHeightCm((Double) rs.getObject(3));
+						f.setWeightKg((Double) rs.getObject(4));
+						f.setActivity(rs.getString(5));
+						f.setExcludedFoods(rs.getString(6));
+						return f;
+					}
 				}, username);
 		return rows.stream().findFirst();
 	}
@@ -109,8 +115,13 @@ public class PersonalGoalService {
 		return jdbc.query("""
 						SELECT g.id, g.nutrient, g.goal_type, g.min_value, g.max_value, g.priority, g.source, g.reason
 						FROM nutrition_goal_items g JOIN users u ON u.id = g.member_id WHERE u.username = ? ORDER BY g.priority, g.id""",
-				(rs, i) -> new Goal(rs.getLong(1), rs.getString(2), GoalType.valueOf(rs.getString(3)), (Double) rs.getObject(4),
-						(Double) rs.getObject(5), rs.getInt(6), rs.getString(7), rs.getString(8)), username);
+				new RowMapper<Goal>() {
+					@Override
+					public Goal mapRow(ResultSet rs, int rowNum) throws SQLException {
+						return new Goal(rs.getLong(1), rs.getString(2), GoalType.valueOf(rs.getString(3)), (Double) rs.getObject(4),
+								(Double) rs.getObject(5), rs.getInt(6), rs.getString(7), rs.getString(8));
+					}
+				}, username);
 	}
 
 	/**
