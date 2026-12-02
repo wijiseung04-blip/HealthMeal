@@ -67,4 +67,22 @@ class TranslatorTest {
 		assertThat(tr.d("생것")).isEqualTo("생것"); // 조각 사전은 이름 전체로 쓰지 않는다
 		assertThat(tr.d("가상양파, 이상한것")).isEqualTo("가상양파, 이상한것");
 	}
+
+	@Test
+	void 줄바꿈이_있는_저염_팁도_한_줄로_저장된_번역을_찾는다() {
+		LocaleContextHolder.setLocale(Locale.ENGLISH);
+		// 번역 파일에는 한 줄, DB의 팁은 줄바꿈이 있다
+		tr.putForTest("1. 가상다시마로 육수를 냈어요. 2. 가상유자청을 썼어요.", "1. Made stock with mock kelp. 2. Used mock citron syrup.");
+		assertThat(tr.d("1. 가상다시마로 육수를 냈어요.\n2. 가상유자청을 썼어요."))
+				.isEqualTo("1. Made stock with mock kelp. 2. Used mock citron syrup.");
+		assertThat(Translator.key("  가\r\n  나  ")).isEqualTo("가 나");
+	}
+
+	@Test
+	void 조리_순서는_번호를_뗀_문장으로도_번역을_찾는다() {
+		LocaleContextHolder.setLocale(Locale.ENGLISH);
+		// 번역 파일의 키는 "1. …"이지만 화면(RecipeService)은 번호를 떼고 보여 준다
+		assertThat(Translator.withoutNumber("12) 가상무를 썬다.")).isEqualTo("가상무를 썬다.");
+		assertThat(Translator.withoutNumber("3. 가상무를 썬다.")).isEqualTo("가상무를 썬다.");
+	}
 }
