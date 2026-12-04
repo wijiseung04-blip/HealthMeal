@@ -30,6 +30,7 @@ public class RecipeService {
 
 	private final RecipeRepository recipeRepository;
 	private final RecipeNutritionService nutritionService;
+	private final com.springboot.i18n.Translator translator;
 
 	public record RecipeCard(Long id, String name, String category, String cookingMethod, String mainImage) {
 	}
@@ -55,8 +56,12 @@ public class RecipeService {
 	}
 
 	public Page<RecipeCard> search(String q, String category, int page) {
-		Page<Recipe> result = recipeRepository.search(blankToNull(q), blankToNull(category),
-				PageRequest.of(Math.max(page, 0), PAGE_SIZE, Sort.by("id")));
+		var pageable = PageRequest.of(Math.max(page, 0), PAGE_SIZE, Sort.by("id"));
+		// 영어 화면에서 영어로 검색하면: 번역 사전에서 영어 이름에 그 말이 들어 있는 레시피의 한국어 이름도 같이 찾는다
+		List<String> names = translator.english() ? translator.recipeNamesMatching(blankToNull(q)) : List.of();
+		Page<Recipe> result = names.isEmpty()
+				? recipeRepository.search(blankToNull(q), blankToNull(category), pageable)
+				: recipeRepository.searchWithNames(q.strip(), blankToNull(category), names, pageable);
 		return result.map(r -> new RecipeCard(r.getId(), r.getName(), r.getCategory(), r.getCookingMethod(), r.getMainImage()));
 	}
 

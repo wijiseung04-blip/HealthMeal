@@ -39,6 +39,8 @@ public class Translator {
 	/** 식품 이름 뒤쪽 조각(생것·다진것·말린것…)과 단위: 이름 전체로는 쓰지 않는다 ("갓"=겨자잎 vs 버섯 갓 같은 혼동 방지) */
 	private final Map<String, String> parts = new HashMap<>();
 	private final Map<String, String> units = new HashMap<>();
+	/** 레시피 이름만 따로 (한국어 → 영어): 영어 화면에서 영어로 검색할 때 거꾸로 찾는다 */
+	private final Map<String, String> recipeNames = new HashMap<>();
 
 	public Translator() {
 		loadSentences();
@@ -73,6 +75,27 @@ public class Translator {
 	public String d(String name) {
 		if (name == null || !english() || !hasHangul(name)) return name;
 		return dataName(name);
+	}
+
+	/**
+	 * 영어 검색어 → 영어 이름에 그 말이 들어 있는 레시피의 한국어 이름들 ("potato" → "양배추 감자전", …).
+	 * 낱말이 여러 개면 모두 들어 있어야 한다. 대소문자는 가리지 않는다
+	 */
+	public List<String> recipeNamesMatching(String english) {
+		if (english == null || english.isBlank() || hasHangul(english)) return List.of();
+		String[] words = english.toLowerCase(Locale.ROOT).strip().split("\\s+");
+		return recipeNames.entrySet().stream()
+				.filter(e -> {
+					String name = e.getValue().toLowerCase(Locale.ROOT);
+					return Arrays.stream(words).allMatch(name::contains);
+				})
+				.map(Map.Entry::getKey).sorted().toList();
+	}
+
+	/** 테스트용: 레시피 이름 번역 하나 넣기 */
+	void putRecipeForTest(String ko, String en) {
+		recipeNames.put(ko, en);
+		data.put(key(ko), en);
 	}
 
 	/** 화면 언어와 관계없이 영어 이름 (없으면 null): 영어로 입력한 제외 식품을 한국어 이름에 맞출 때 */
@@ -240,6 +263,7 @@ public class Translator {
 			else if (type.equals("unit")) units.put(r.get(1).strip(), r.get(2).strip());
 			else {
 				data.put(key(r.get(1)), r.get(2).strip());
+				if (type.equals("recipe")) recipeNames.put(r.get(1).strip(), r.get(2).strip());
 				// 조리 순서는 화면에 번호를 뗀 문장으로 나온다 (RecipeService): "1. 무는 씻어…" → "무는 씻어…"로도 찾게
 				if (type.equals("step")) data.putIfAbsent(key(withoutNumber(r.get(1))), withoutNumber(r.get(2)).strip());
 			}

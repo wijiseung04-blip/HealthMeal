@@ -85,4 +85,14 @@ class TranslatorTest {
 		assertThat(Translator.withoutNumber("12) 가상무를 썬다.")).isEqualTo("가상무를 썬다.");
 		assertThat(Translator.withoutNumber("3. 가상무를 썬다.")).isEqualTo("가상무를 썬다.");
 	}
+
+	@Test
+	void 영어_검색어로_영어_이름이_맞는_레시피의_한국어_이름을_찾는다() {
+		tr.putRecipeForTest("가상감자전", "Mock Potato Jeon");
+		tr.putRecipeForTest("가상감자샐러드", "Mock potato salad");
+		assertThat(tr.recipeNamesMatching("mock POTATO")).containsExactly("가상감자샐러드", "가상감자전");
+		assertThat(tr.recipeNamesMatching("mock potato salad")).containsExactly("가상감자샐러드");
+		assertThat(tr.recipeNamesMatching("감자")).isEmpty(); // 한국어 검색어는 기존 검색으로
+		assertThat(tr.recipeNamesMatching("  ")).isEmpty();
+	}
 }

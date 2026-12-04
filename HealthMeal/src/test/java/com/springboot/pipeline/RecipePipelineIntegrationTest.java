@@ -691,6 +691,25 @@ class RecipePipelineIntegrationTest {
 	}
 
 	@Test
+	void 영어_화면에서_영어로_검색하면_영어_이름으로_찾는다() throws Exception {
+		var session = new org.springframework.mock.web.MockHttpSession();
+		mvc.perform(get("/recipes").param("lang", "en").session(session));
+		// 한국어 이름에 '감자'가 없는 "그린매쉬드포테이토"도 영어 이름(…mashed potatoes…)으로 찾는다
+		mvc.perform(get("/recipes").param("q", "potato").session(session))
+				.andExpect(content().string(containsString("Cheese potato croquette")))
+				.andExpect(content().string(containsString("Green mashed potatoes with spinach milk sauce")))
+				.andExpect(content().string(not(containsString("0 recipes"))));
+		// 대소문자 무관, 낱말 여러 개는 모두 들어 있어야
+		mvc.perform(get("/recipes").param("q", "CHEESE Potato").session(session))
+				.andExpect(content().string(containsString("Cheese potato croquette")))
+				.andExpect(content().string(containsString("Sweet Potato Cheese Croquette")))
+				.andExpect(content().string(containsString(">2 recipes<")));
+		// 영어 화면에서도 한국어 검색은 그대로
+		mvc.perform(get("/recipes").param("q", "감자").session(session))
+				.andExpect(content().string(containsString("Cheese potato croquette")));
+	}
+
+	@Test
 	void 기본_주소_HealthMeal_아래에서_모든_링크와_자원이_같은_경로를_쓴다() throws Exception {
 		// server.servlet.context-path=/HealthMeal: 템플릿의 @{…}가 앞에 /HealthMeal을 붙여야 한다
 		Long id = recipeId("720");
