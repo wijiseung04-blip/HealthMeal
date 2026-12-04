@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 240" fill="none">
+  <ellipse cx="180" cy="213" rx="112" ry="13" fill="#dce9d6" opacity=".55"/>
+  <path d="M257 194c3-25 15-44 37-58M278 158c-18-17-34-18-48-9M291 142c3-20 15-33 31-39" stroke="#6b9e62" stroke-width="8" stroke-linecap="round"/>
+  <ellipse cx="229" cy="145" rx="20" ry="10" transform="rotate(28 229 145)" fill="#9acb78"/>
+  <ellipse cx="311" cy="102" rx="21" ry="11" transform="rotate(-35 311 102)" fill="#79b45f"/>
+  <ellipse cx="279" cy="157" rx="20" ry="10" transform="rotate(-23 279 157)" fill="#b4d88e"/>
+  <rect x="64" y="46" width="210" height="151" rx="27" fill="#c9e1e8"/>
+  <rect x="73" y="55" width="192" height="133" rx="22" fill="url(#scale)" stroke="#9fc9d1" stroke-width="4"/>
+  <rect x="130" y="69" width="81" height="32" rx="8" fill="#f6fbf5" stroke="#a6c9cd" stroke-width="3"/>
+  <path d="M170 75v11m-21-5 21 5 20-5" stroke="#7caaad" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="114" cy="133" r="8" fill="#eaf5e8"/><circle cx="224" cy="133" r="8" fill="#eaf5e8"/>
+  <defs><linearGradient id="scale" x1="169" y1="55" x2="169" y2="188" gradientUnits="userSpaceOnUse"><stop stop-color="#e8f4f1"/><stop offset="1" stop-color="#a8ced0"/></linearGradient></defs>
+</svg>

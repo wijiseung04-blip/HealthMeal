@@ -10,12 +10,13 @@
         회원가입 - HealthMeal
     </title>
 
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="/css/style.css">
+	<link rel="stylesheet" href="/css/signup.css">
 </head>
 
 <body>
 
-    <!-- 기존 Navbar -->
+    <!--/* 기존 Navbar */-->
     <div th:replace="~{fragments/header :: header}"></div>
 
     <main class="auth-page">
@@ -24,7 +25,7 @@
 
             <div class="auth-inner">
 
-                <!-- 왼쪽 소개 영역 -->
+                <!--/* 왼쪽 소개 영역 */-->
                 <section class="auth-intro">
 
                     <p class="auth-headline">
@@ -52,7 +53,7 @@
                     </p>
 
 
-                    <!-- 실제 회원가입 건강 체크리스트 이미지 -->
+                    <!--/* 실제 회원가입 건강 체크리스트 이미지 */-->
                     <img
                         class="auth-art-svg auth-signup-art"
                         th:src="@{/images/02_signup_health_checklist.svg}"
@@ -62,7 +63,7 @@
                 </section>
 
 
-                <!-- 오른쪽 회원가입 카드 -->
+                <!--/* 오른쪽 회원가입 카드 */-->
                 <div class="auth-card">
 
                     <h1 th:text="#{signup.title}">
@@ -75,7 +76,7 @@
                     </p>
 
 
-                    <!-- 회원가입 Form -->
+                    <!--/* 회원가입 Form */-->
                     <form
                         th:action="@{/signup}"
                         th:object="${signupForm}"
@@ -83,7 +84,7 @@
                         novalidate>
 
 
-                        <!-- 아이디 -->
+                        <!--/* 아이디 */-->
                         <label class="lbl" for="username">
                             <span th:text="#{signup.username}">
                                 아이디
@@ -121,7 +122,7 @@
                         </p>
 
 
-                        <!-- 이름 -->
+                        <!--/* 이름 */-->
                         <label class="lbl" for="name">
 
                             <span th:text="#{signup.name}">
@@ -159,7 +160,7 @@
                         </p>
 
 
-                        <!-- 비밀번호 -->
+                        <!--/* 비밀번호 */-->
                         <label class="lbl" for="password">
 
                             <span th:text="#{signup.password}">
@@ -198,7 +199,7 @@
                         </p>
 
 
-                        <!-- 비밀번호 확인 -->
+                        <!--/* 비밀번호 확인 */-->
                         <label class="lbl" for="passwordConfirm">
 
                             <span th:text="#{signup.passwordConfirm}">
@@ -237,7 +238,7 @@
                         </p>
 
 
-                        <!-- 회원가입 버튼 -->
+                        <!--/* 회원가입 버튼 */-->
                         <button type="submit" class="auth-submit">
 
                             <span th:text="#{signup.submit}">
@@ -251,7 +252,7 @@
                     </form>
 
 
-                    <!-- 로그인 이동 -->
+                    <!--/* 로그인 이동 */-->
                     <p class="auth-links">
 
                         <a href="/login"

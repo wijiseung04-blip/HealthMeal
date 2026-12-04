@@ -1,0 +1,469 @@
+
+/* =========================================================
+   HealthMeal 로그인 페이지 전용 디자인
+   ========================================================= */
+
+main.auth-page {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    background: #f5f8f2;
+}
+
+/* ---------- 전체 배경 ---------- */
+
+.auth-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: calc(100vh - 57px);
+    display: flex;
+    align-items: center;
+    background:
+        radial-gradient(ellipse at 12% 20%, rgba(214, 235, 207, .75), transparent 42%),
+        radial-gradient(ellipse at 85% 85%, rgba(225, 240, 219, .65), transparent 40%),
+        linear-gradient(135deg, #f7faf4 0%, #edf5e9 55%, #f8faf5 100%);
+}
+
+.auth-hero::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 480px;
+    height: 480px;
+    top: -240px;
+    left: -160px;
+    border: 1px solid rgba(65, 125, 73, .08);
+    border-radius: 50%;
+}
+
+.auth-hero::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 560px;
+    height: 560px;
+    bottom: -360px;
+    right: -160px;
+    border: 1px solid rgba(65, 125, 73, .08);
+    border-radius: 50%;
+}
+
+/* ---------- 메인 레이아웃 ---------- */
+
+.auth-inner {
+    width: 100%;
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 64px 32px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 440px);
+    gap: 76px;
+    align-items: center;
+}
+
+/* ---------- 왼쪽 소개 영역 ---------- */
+
+.auth-intro {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+
+
+.auth-desc {
+    margin: 0 0 28px;
+    color: #647267;
+    font-size: 1.02rem;
+    line-height: 1.8;
+    word-break: keep-all;
+}
+
+/* ---------- 핵심 기능 ---------- */
+
+.auth-features {
+    width: 100%;
+    list-style: none;
+    margin: 0 0 30px;
+    padding: 0;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.auth-features li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 15px;
+    border: 1px solid rgba(67, 126, 74, .10);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .72);
+    color: #405c45;
+    font-size: .86rem;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.auth-features .ficon {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: #eaf4e7;
+    color: #318047;
+}
+
+.auth-features .ficon svg {
+    width: 19px;
+    height: 19px;
+}
+
+/* ---------- 샐러드 이미지 비주얼 ---------- */
+
+.auth-art-svg {
+    display: block;
+    width: 100%;
+    max-width: 500px;
+    height: 260px;
+    margin: 2px 0 0;
+    object-fit: cover;
+    object-position: center 48%;
+    border-radius: 26px;
+    box-shadow:
+        0 18px 40px rgba(45, 91, 49, .12),
+        0 3px 10px rgba(45, 91, 49, .06);
+}
+
+/* ---------- 오른쪽 로그인 카드 ---------- */
+
+.auth-card {
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 42px 36px 32px;
+    border: 1px solid rgba(224, 235, 225, .9);
+    border-radius: 24px;
+    background: #fff;
+    box-shadow:
+        0 24px 65px rgba(43, 88, 48, .10),
+        0 4px 14px rgba(43, 88, 48, .04);
+}
+
+.auth-card h1 {
+    margin: 0 0 9px;
+    color: #26392b;
+    text-align: center;
+    font-size: 1.85rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.auth-card .auth-sub {
+    margin: 0 0 30px;
+    color: #879188;
+    text-align: center;
+    font-size: .9rem;
+    line-height: 1.6;
+    word-break: keep-all;
+}
+
+/* ---------- 안내 및 오류 메시지 ---------- */
+
+.auth-card .msg {
+    margin: 0 0 12px;
+    text-align: center;
+    font-size: .86rem;
+    line-height: 1.5;
+}
+
+.auth-card .error {
+    margin: 6px 0 0;
+    color: #d9534f;
+    font-size: .85rem;
+}
+
+.auth-card .msg.error {
+    margin: 0 0 12px;
+}
+
+/* ---------- 입력 필드 ---------- */
+
+.auth-card .field {
+    position: relative;
+    display: block;
+    margin: 16px 0 0;
+}
+
+.auth-card .field svg {
+    position: absolute;
+    top: 50%;
+    left: 16px;
+    width: 19px;
+    height: 19px;
+    transform: translateY(-50%);
+    color: #7a9c7e;
+    pointer-events: none;
+}
+
+.auth-card form .field input {
+    display: block;
+    width: 100%;
+    height: 54px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0 16px 0 48px;
+    border: 1px solid #e1e9e1;
+    border-radius: 13px;
+    background: #f9fbf8;
+    color: #293b2d;
+    font: inherit;
+    font-size: .94rem;
+    transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+
+.auth-card form .field input::placeholder {
+    color: #a4ada5;
+}
+
+.auth-card form .field input:hover {
+    border-color: #b8d0b9;
+}
+
+.auth-card form .field input:focus {
+    outline: none;
+    border-color: #4c985b;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(76, 152, 91, .10);
+}
+
+/* ---------- 로그인 버튼 ---------- */
+
+.auth-card form button.auth-submit {
+    width: 100%;
+    min-height: 55px;
+    margin-top: 26px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: none;
+    border-radius: 13px;
+    background: linear-gradient(110deg, #4d9b5b, #28743b);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 750;
+    cursor: pointer;
+    box-shadow: 0 7px 17px rgba(43, 116, 59, .18);
+    transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+
+.auth-card form button.auth-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 11px 22px rgba(43, 116, 59, .24);
+    filter: brightness(1.04);
+}
+
+.auth-card form button.auth-submit:active {
+    transform: translateY(0);
+}
+
+/* ---------- 회원가입 링크 ---------- */
+
+.auth-card .auth-links {
+    margin: 23px 0 0;
+    color: #879188;
+    text-align: center;
+    font-size: .9rem;
+}
+
+.auth-card .auth-links a {
+    margin-left: 5px;
+    color: #318047;
+    font-weight: 750;
+    text-decoration: none;
+    transition: color .2s ease;
+}
+
+.auth-card .auth-links a:hover {
+    color: #1f642f;
+    text-decoration: underline;
+}
+
+/* ---------- 접근성 ---------- */
+
+.auth-card .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ---------- 태블릿 ---------- */
+
+@media (max-width: 1000px) {
+    .auth-inner {
+        max-width: 850px;
+        grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+        gap: 32px;
+        padding: 48px 24px;
+    }
+
+    .auth-headline {
+        font-size: 2rem;
+    }
+
+    .auth-features {
+        gap: 8px;
+    }
+
+    .auth-features li {
+        padding: 8px 11px;
+        font-size: .8rem;
+    }
+
+    .auth-art-svg {
+        height: 220px;
+    }
+
+    .auth-card {
+        padding: 36px 28px 28px;
+    }
+}
+
+/* ---------- 모바일 ---------- */
+
+@media (max-width: 760px) {
+    .auth-hero {
+        min-height: auto;
+    }
+
+    .auth-inner {
+        max-width: 480px;
+        grid-template-columns: 1fr;
+        gap: 26px;
+        padding: 42px 20px 48px;
+    }
+
+    .auth-intro {
+        align-items: center;
+        text-align: center;
+    }
+
+    .auth-headline {
+        margin-bottom: 12px;
+        font-size: 1.85rem;
+        letter-spacing: -1px;
+    }
+
+    .auth-desc {
+        margin-bottom: 20px;
+        font-size: .92rem;
+    }
+
+    .auth-features {
+        justify-content: center;
+        margin-bottom: 20px;
+        gap: 8px;
+    }
+
+    .auth-features li {
+        padding: 8px 10px;
+        font-size: .76rem;
+    }
+
+    .auth-features .ficon {
+        width: 26px;
+        height: 26px;
+    }
+
+    .auth-features .ficon svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .auth-art-svg {
+        width: 100%;
+        max-width: 400px;
+        height: 190px;
+        margin: 0;
+        border-radius: 20px;
+    }
+
+    .auth-card {
+        padding: 32px 24px 27px;
+        border-radius: 20px;
+    }
+
+    .auth-card h1 {
+        font-size: 1.65rem;
+    }
+}
+
+/* ---------- 작은 모바일 ---------- */
+
+@media (max-width: 380px) {
+    .auth-inner {
+        padding-right: 15px;
+        padding-left: 15px;
+    }
+
+    .auth-headline {
+        font-size: 1.6rem;
+    }
+
+    .auth-features {
+        gap: 6px;
+    }
+
+    .auth-features li {
+        padding: 7px 8px;
+        font-size: .7rem;
+    }
+
+    .auth-card {
+        padding: 28px 19px 24px;
+    }
+}
+/* ---------- 로그인 제목 ---------- */
+
+.auth-headline {
+    margin: 0 0 18px;
+    color: #24352a;
+    font-size: 2.35rem;
+    line-height: 1.4;
+    letter-spacing: -1.4px;
+    word-break: keep-all;
+}
+
+.auth-headline .line1 {
+    display: inline;
+    font-weight: 600;
+}
+
+.auth-headline .line2 {
+    display: inline;
+    font-weight: 800;
+}
+
+.auth-headline .line2 > span:not(.brand) {
+    display: inline;
+}
+
+.auth-headline .line2 .brand {
+    display: block;
+    margin-top: 2px;
+    color: #26743b;
+    font-weight: 800;
+}

@@ -629,7 +629,7 @@ class RecipePipelineIntegrationTest {
 				.andExpect(content().string(containsString(">★</button>")))
 				.andExpect(content().string(containsString("aria-pressed=\"true\"")));
 		String name = jdbc.queryForObject("SELECT name FROM recipes WHERE id = ?", String.class, id);
-		mvc.perform(get("/mypage").with(asMember)).andExpect(content().string(containsString("★ " + name)));
+		mvc.perform(get("/mypage").with(asMember)).andExpect(content().string(containsString(">" + name + "</a>")));
 
 		// 레시피를 다시 적재해 id가 바뀌어도 번호로 찾아간다
 		recipeLoader.load();

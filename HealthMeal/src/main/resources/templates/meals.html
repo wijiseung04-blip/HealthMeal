@@ -9,23 +9,60 @@
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
 <main class="meals-page" th:with="t=${plan.target}">
-	<h1>
-		<svg class="title-icon" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2a7a3b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-			<path d="M7 3v7M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 10v11"/>
-			<path d="M17 21V3c-2.5 1.5-3.5 4-3.5 7v3H17"/>
-		</svg>
-		<span th:text="#{meals.heading}">맞춤형 식사 조합 추천</span>
-	</h1>
-	<p class="muted" th:text="#{meals.intro}">소개</p>
-	<p class="muted" th:if="${plan.situation.name() == 'EATING_OUT'}" th:text="#{meals.eatingOut}">외식 안내</p>
-	<p class="notice tip" th:if="${defaults.personalized()}">
-		<a href="/mypage/goals" th:text="#{meals.myGoals}">내 영양 목표</a>
-		<span th:text="#{meals.personalized(${defaults.personal.reference.energy == null ? #messages.msg('meals.noProfile') : #numbers.formatDecimal(defaults.personal.reference.energy, 1, 'COMMA', 0, 'POINT') + 'kcal'})}">적용</span>
-		<span th:if="${defaults.goal != null}" th:text="#{meals.primary(${#messages.msg('goal.' + defaults.goal.name())})}">주목표</span>
-	</p>
-	<p class="notice tip" th:if="${!defaults.personalized() and defaults.fromCheckup}">
-		<span th:text="${defaults.goal == null} ? #{meals.fromCheckup} : #{meals.fromCheckupGoal(${#messages.msg('goal.' + defaults.goal.name())})}">최근 검진 기준</span>
-	</p>
+<!--/* 식사 조합 페이지 상단 소개 */-->
+<section class="meals-hero">
+    <div class="meals-hero-copy">
+        <p class="meals-kicker">HEALTHMEAL RECOMMENDATION</p>
+
+        <h1>
+            <span class="meals-hero-icon">🍴</span>
+            <span th:text="#{meals.heading}">맞춤형 식사 조합 추천</span>
+        </h1>
+
+        <p class="meals-hero-description"
+           th:text="#{meals.intro}">
+            상황과 영양 목표를 고려한 맞춤형 식사 조합을 추천합니다.
+        </p>
+    </div>
+
+    <div class="meals-hero-image">
+        <img th:src="@{/images/01_main_salad_bowl.png}"
+             alt="건강한 식사 조합">
+    </div>
+</section>
+
+<p class="muted meals-eating-out"
+   th:if="${plan.situation.name() == 'EATING_OUT'}"
+   th:text="#{meals.eatingOut}">
+    외식 안내
+</p>
+
+<!--/* 개인 영양 목표 안내 */-->
+<div class="meals-guidance">
+    <p class="notice tip" th:if="${defaults.personalized()}">
+        <span class="guidance-icon">💡</span>
+
+        <a href="/mypage/goals" th:text="#{meals.myGoals}">
+            내 영양 목표
+        </a>
+
+        <span th:text="#{meals.personalized(${defaults.personal.reference.energy == null ? #messages.msg('meals.noProfile') : #numbers.formatDecimal(defaults.personal.reference.energy, 1, 'COMMA', 0, 'POINT') + 'kcal'})}">
+            적용
+        </span>
+
+        <span th:if="${defaults.goal != null}"
+              th:text="#{meals.primary(${#messages.msg('goal.' + defaults.goal.name())})}">
+            주목표
+        </span>
+    </p>
+
+    <p class="notice tip"
+       th:if="${!defaults.personalized() and defaults.fromCheckup}">
+        <span th:text="${defaults.goal == null} ? #{meals.fromCheckup} : #{meals.fromCheckupGoal(${#messages.msg('goal.' + defaults.goal.name())})}">
+            최근 검진 기준
+        </span>
+    </p>
+</div>
 
 	<form method="get" action="/meals" class="meal-filter">
 		<fieldset class="row">
@@ -79,6 +116,19 @@
 	<p th:if="${plan.candidateCount == 0}" class="warn" th:text="#{meals.noData}">데이터 없음</p>
 	<p th:if="${plan.candidateCount > 0 and plan.combos.empty}" class="warn" th:text="#{meals.noCombo}">조합 없음</p>
 
+
+	<div class="meals-result-heading"
+	     th:if="${plan.candidateCount > 0}">
+	    <div>
+	        <span class="meals-result-leaf">🌿</span>
+	        <strong th:text="#{meals.resultTitle}">맞춤 식사 조합 추천 결과</strong>
+	    </div>
+	    <span class="meals-result-count"
+	          th:text="#{meals.resultCount(${plan.combos.size()})}">
+	        추천 조합 3개
+	    </span>
+	</div>
+	
 	<div class="combos">
 		<article class="combo" th:each="c, st : ${plan.combos}">
 			<h3>
@@ -126,8 +176,10 @@
 					</li>
 				</ul>
 			</details>
-			<form th:if="${loginId != null}" method="post" th:action="@{/meals/save}" class="inline save-form">
-			<form th:if="${loginId != null}" method="post" th:action="@{/meals/save}" class="inline"><!-- th:action이어야 CSRF 토큰이 들어간다 -->
+			<form th:if="${loginId != null}"
+			      method="post"
+			      th:action="@{/meals/save}"
+			      class="save-form">
 				<input type="hidden" name="situation" th:value="${plan.situation.name()}">
 				<input type="hidden" name="goal" th:value="${plan.goal == null ? '' : plan.goal.name()}">
 				<input type="hidden" name="sex" th:value="${plan.sex == null ? '' : plan.sex}">
@@ -145,7 +197,7 @@
 	</p>
 	<p class="muted"><small th:text="#{meals.source}">출처</small></p>
 
-	<!-- 저장 결과 알림(JS가 채움) -->
+	<!--/* 저장 결과 알림(JS가 채움) */-->
 	<div id="save-toast" class="save-toast" role="status" aria-live="polite" hidden></div>
 	<div id="save-i18n" hidden
 		 th:data-saving="#{meals.saving}" th:data-saved-btn="#{meals.savedBtn}" th:data-done="#{meals.saveDone}"

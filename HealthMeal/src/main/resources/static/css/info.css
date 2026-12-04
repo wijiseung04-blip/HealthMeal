@@ -1,0 +1,148 @@
+/* 공통 정보 페이지 */
+.info-page {
+    width: min(100% - 40px, 1000px);
+    margin: 0 auto;
+    padding: 64px 0 100px;
+    color: #354638;
+}
+
+.info-hero {
+    padding: 42px 48px;
+    margin-bottom: 32px;
+    border-radius: 20px;
+    background: #f0f5ec;
+    border: 1px solid #e3ecdf;
+}
+
+.info-eyebrow {
+    margin: 0 0 12px;
+    color: #648b62;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.info-hero h1 {
+    margin: 0 0 12px;
+    color: #315d3b;
+    font-size: 32px;
+    font-weight: 800;
+}
+
+.info-hero p:last-child {
+    margin: 0;
+    color: #718071;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.info-content {
+    padding: 36px 42px;
+    border: 1px solid #e8eee5;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 5px 20px rgba(50, 80, 50, 0.04);
+}
+
+.info-section {
+    padding: 24px 0;
+    border-bottom: 1px solid #edf1eb;
+}
+
+.info-section:first-child {
+    padding-top: 0;
+}
+
+.info-section:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.info-section h2 {
+    margin: 0 0 12px;
+    color: #3e7048;
+    font-size: 19px;
+}
+
+.info-section p,
+.info-section li {
+    color: #68756a;
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.info-section p {
+    margin: 0;
+}
+
+.info-section ul {
+    margin: 8px 0 0;
+    padding-left: 20px;
+}
+
+.info-notice {
+    margin-top: 24px;
+    padding: 18px 22px;
+    border-radius: 12px;
+    background: #f6f8f3;
+    color: #718071;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.info-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 28px;
+    color: #4d8054;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.info-back:hover {
+    color: #315d3b;
+    text-decoration: underline;
+}
+
+.support-item {
+    padding: 20px 0;
+    border-bottom: 1px solid #edf1eb;
+}
+
+.support-item:last-child {
+    border-bottom: none;
+}
+
+.support-item h3 {
+    margin: 0 0 8px;
+    color: #3e7048;
+    font-size: 16px;
+}
+
+.support-item p {
+    margin: 0;
+    color: #68756a;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+@media (max-width: 600px) {
+    .info-page {
+        width: min(100% - 28px, 1000px);
+        padding: 36px 0 64px;
+    }
+
+    .info-hero {
+        padding: 30px 24px;
+    }
+
+    .info-hero h1 {
+        font-size: 26px;
+    }
+
+    .info-content {
+        padding: 26px 22px;
+    }
+}

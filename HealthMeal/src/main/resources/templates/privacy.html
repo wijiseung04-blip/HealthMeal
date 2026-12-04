@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="HealthMeal 개인정보처리방침">
+    <title>개인정보처리방침 - HealthMeal</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/info.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<main class="info-page">
+
+    <section class="info-hero">
+        <p class="info-eyebrow">HEALTHMEAL GUIDE</p>
+        <h1>개인정보처리방침</h1>
+        <p>HealthMeal은 이용자의 개인정보 보호를 중요하게 생각합니다.</p>
+    </section>
+
+    <div class="info-content">
+
+        <section class="info-section">
+            <h2>1. 개인정보의 수집 및 이용 목적</h2>
+            <p>
+                서비스는 회원 관리, 로그인 및 맞춤형 레시피 추천,
+                식사 조합 제공 등 서비스 운영에 필요한 목적으로
+                개인정보를 이용합니다.
+            </p>
+        </section>
+
+        <section class="info-section">
+            <h2>2. 수집하는 개인정보</h2>
+            <p>
+                회원가입 및 서비스 이용 과정에서 계정 정보와
+                사용자가 직접 입력한 프로필 및 영양 목표 정보 등이
+                수집·이용될 수 있습니다.
+            </p>
+        </section>
+
+        <section class="info-section">
+            <h2>3. 개인정보의 보유 및 이용 기간</h2>
+            <p>
+                개인정보는 서비스 제공 목적에 필요한 기간 동안 보유하며,
+                이용 목적이 달성되거나 회원 탈퇴 등 삭제 사유가 발생하면
+                관련 절차에 따라 처리합니다.
+            </p>
+        </section>
+
+        <section class="info-section">
+            <h2>4. 개인정보의 제3자 제공</h2>
+            <p>
+                개인정보의 제3자 제공은 관련 법령에 근거가 있거나
+                이용자의 별도 동의가 있는 경우에 한하여 이루어집니다.
+            </p>
+        </section>
+
+        <section class="info-section">
+            <h2>5. 개인정보 보호</h2>
+            <p>
+                서비스는 개인정보가 안전하게 관리될 수 있도록
+                필요한 보호 조치를 적용하는 것을 원칙으로 합니다.
+            </p>
+        </section>
+
+        <div class="info-notice">
+            본 페이지의 내용은 프로젝트용 기본 안내 문구입니다.
+            실제 운영 시에는 데이터베이스에 저장되는 정보, 보유 기간,
+            삭제 절차 및 실제 개인정보 처리 방식에 맞게 구체화해야 합니다.
+        </div>
+
+    </div>
+
+    <a class="info-back" th:href="@{/}">← 메인 페이지로 돌아가기</a>
+
+</main>
+
+</body>
+</html>

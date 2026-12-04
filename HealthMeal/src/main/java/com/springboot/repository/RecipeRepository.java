@@ -17,8 +17,10 @@ public interface RecipeRepository extends JpaRepository<Recipe, Long> {
 			select r from Recipe r
 			where r.owner is null
 			  and (:q is null or r.name like concat('%', :q, '%'))
-			  and (:category is null or r.category = :category)""")
+			  and (:category is null or r.category = :category)""")	
 	Page<Recipe> search(@Param("q") String q, @Param("category") String category, Pageable pageable);
+	/** 홈페이지 추천 후보: 회원 개인 레시피를 제외한 공공 레시피 */
+	Page<Recipe> findByOwnerIsNull(Pageable pageable);
 
 	/** 원본 번호 → 지금 id (다시 적재하면 id가 바뀐다) */
 	@Query("select r.seq, r.id from Recipe r where r.seq in :seqs")
@@ -26,4 +28,5 @@ public interface RecipeRepository extends JpaRepository<Recipe, Long> {
 
 	@Query("select distinct r.category from Recipe r where r.owner is null and r.category is not null order by r.category")
 	List<String> findCategories();
+	
 }

@@ -169,7 +169,7 @@ class HealthCheckupFlowTest {
 		mvc.perform(post("/mypage/profile").with(csrf()).with(user(username))
 						.param("birthYear", String.valueOf(java.time.Year.now().getValue() - 30)).param("sex", "M")
 						.param("heightCm", "175").param("weightKg", "80").param("activity", "LOW_ACTIVE"))
-				.andExpect(redirectedUrl("/mypage/goals"));
+				.andExpect(redirectedUrl("/mypage/profile"));
 		mvc.perform(get("/mypage/goals").with(user(username)))
 				.andExpect(content().string(containsString("2,840 kcal")))
 				.andExpect(content().string(containsString("의료 기준이 아닙니다")));

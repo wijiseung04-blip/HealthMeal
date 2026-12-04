@@ -1,49 +1,109 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>내 프로필 - HealthMeal</title>
-	<link rel="stylesheet" href="/css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|#{mypage.profile} - HealthMeal|">내 프로필 - HealthMeal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
-<main class="narrow">
-	<p><a href="/mypage/goals" th:text="#{profile.back}">← 내 영양 목표</a></p>
-	<h1 th:text="#{mypage.profile}">내 프로필</h1>
-	<p class="muted" th:text="#{profile.intro}">안내</p>
-	<form th:action="@{/mypage/profile}" th:object="${form}" method="post" novalidate>
-		<label><span th:text="#{profile.birthYear}">출생연도</span> <input type="number" th:field="*{birthYear}" th:placeholder="#{profile.eg('1995')}"></label>
-		<p class="error" th:if="${#fields.hasErrors('birthYear')}" th:errors="*{birthYear}"></p>
 
-		<label><span th:text="#{profile.sex}">성별</span>
-			<select th:field="*{sex}">
-				<option value="" th:text="#{common.notSelected}">선택 안 함</option>
-				<option value="M" th:text="#{sex.M}">남성</option>
-				<option value="F" th:text="#{sex.F}">여성</option>
-			</select>
-		</label>
-		<p class="error" th:if="${#fields.hasErrors('sex')}" th:errors="*{sex}"></p>
+<main class="profile-page">
+    <p>
+	    <a class="profile-back-link" th:href="@{/mypage}" th:text="#{goals.back}">
+	        ← 마이페이지
+	    </a>
+	</p>
 
-		<label><span th:text="#{profile.height}">키 (cm)</span> <input type="number" step="0.1" th:field="*{heightCm}" th:placeholder="#{profile.eg('170')}"></label>
-		<p class="error" th:if="${#fields.hasErrors('heightCm')}" th:errors="*{heightCm}"></p>
+    <header class="profile-page-heading">
+        <div>
+            <p class="profile-kicker">HEALTHMEAL PERSONAL</p>
+            <h1 th:text="#{mypage.profile}">내 프로필</h1>
+            <p class="profile-page-description" th:text="#{profile.intro}">하루 필요 열량을 계산하기 위한 정보를 입력해 주세요.</p>
+        </div>
+        <span class="profile-heading-leaf" aria-hidden="true">❧</span>
+    </header>
+    
+    <!--/* 프로필 저장 완료 메시지 */-->
+	<div class="profile-feedback" th:if="${message}">
+	    <p class="notice" th:text="${@tr.t(message)}">
+	        프로필을 저장했습니다.
+	    </p>
+	</div>
 
-		<label><span th:text="#{profile.weight}">몸무게 (kg)</span> <input type="number" step="0.1" th:field="*{weightKg}" th:placeholder="#{profile.eg('65')}"></label>
-		<p class="error" th:if="${#fields.hasErrors('weightKg')}" th:errors="*{weightKg}"></p>
+    <section class="profile-form-card">
+        <div class="profile-card-heading">
+            <div class="profile-card-icon" aria-hidden="true">♙</div>
+            <div>
+                <h2>기본 건강 정보</h2>
+                <p>입력한 정보는 개인별 하루 필요 열량과 영양 목표를 계산하는 데 사용됩니다.</p>
+            </div>
+        </div>
 
-		<label><span th:text="#{profile.activity}">평소 활동량</span>
-			<select th:field="*{activity}">
-				<option value="" th:text="#{common.notSelected}">선택 안 함</option>
-				<option th:each="a : ${activities}" th:value="${a.name()}" th:text="${#messages.msg('activity.' + a.name())}">저활동적</option>
-			</select>
-		</label>
-		<p class="error" th:if="${#fields.hasErrors('activity')}" th:errors="*{activity}"></p>
+        <form class="profile-form" th:action="@{/mypage/profile}" th:object="${form}" method="post" novalidate>
+            <div class="profile-field-grid">
+                <div class="profile-field-group">
+                    <label for="birthYear" th:text="#{profile.birthYear}">출생연도</label>
+                    <input id="birthYear" type="number" th:field="*{birthYear}" th:placeholder="#{profile.eg('1995')}" inputmode="numeric">
+                    <p class="profile-field-error" th:if="${#fields.hasErrors('birthYear')}" th:errors="*{birthYear}"></p>
+                </div>
 
-		<label><span th:text="#{profile.excluded}">식사 조합에서 뺄 식품 (선택)</span> <input type="text" th:field="*{excludedFoods}" th:placeholder="#{profile.excluded.placeholder}"></label>
-		<p class="error" th:if="${#fields.hasErrors('excludedFoods')}" th:errors="*{excludedFoods}"></p>
+                <div class="profile-field-group">
+                    <label for="sex" th:text="#{profile.sex}">성별</label>
+                    <select id="sex" th:field="*{sex}">
+                        <option value="" th:text="#{common.notSelected}">선택 안 함</option>
+                        <option value="M" th:text="#{sex.M}">남성</option>
+                        <option value="F" th:text="#{sex.F}">여성</option>
+                    </select>
+                    <p class="profile-field-error" th:if="${#fields.hasErrors('sex')}" th:errors="*{sex}"></p>
+                </div>
 
-		<button type="submit" th:text="#{common.save}">저장</button>
-	</form>
+                <div class="profile-field-group">
+                    <label for="heightCm" th:text="#{profile.height}">키 (cm)</label>
+                    <div class="profile-input-unit">
+                        <input id="heightCm" type="number" step="0.1" th:field="*{heightCm}" th:placeholder="#{profile.eg('170')}" inputmode="decimal">
+                        <span>cm</span>
+                    </div>
+                    <p class="profile-field-error" th:if="${#fields.hasErrors('heightCm')}" th:errors="*{heightCm}"></p>
+                </div>
+
+                <div class="profile-field-group">
+                    <label for="weightKg" th:text="#{profile.weight}">몸무게 (kg)</label>
+                    <div class="profile-input-unit">
+                        <input id="weightKg" type="number" step="0.1" th:field="*{weightKg}" th:placeholder="#{profile.eg('65')}" inputmode="decimal">
+                        <span>kg</span>
+                    </div>
+                    <p class="profile-field-error" th:if="${#fields.hasErrors('weightKg')}" th:errors="*{weightKg}"></p>
+                </div>
+
+                <div class="profile-field-group profile-field-full">
+                    <label for="activity" th:text="#{profile.activity}">평소 활동량</label>
+                    <select id="activity" th:field="*{activity}">
+                        <option value="" th:text="#{common.notSelected}">선택 안 함</option>
+                        <option th:each="a : ${activities}" th:value="${a.name()}" th:text="${#messages.msg('activity.' + a.name())}">저활동적</option>
+                    </select>
+                    <p class="profile-field-help">평소 생활 습관과 운동량을 고려해 가장 가까운 항목을 선택해 주세요.</p>
+                    <p class="profile-field-error" th:if="${#fields.hasErrors('activity')}" th:errors="*{activity}"></p>
+                </div>
+
+                <div class="profile-field-group profile-field-full">
+                    <label for="excludedFoods" th:text="#{profile.excluded}">식사 조합에서 뺄 식품 (선택)</label>
+                    <input id="excludedFoods" type="text" th:field="*{excludedFoods}" th:placeholder="#{profile.excluded.placeholder}">
+                    <p class="profile-field-help" th:text="#{profile.excluded.help}">선택 입력 항목입니다. 식사 조합 추천에서 제외하고 싶은 식품을 입력하세요.</p>
+                    <p class="profile-field-error" th:if="${#fields.hasErrors('excludedFoods')}" th:errors="*{excludedFoods}"></p>
+                </div>
+            </div>
+
+            <div class="profile-form-footer">
+                <p><span class="profile-required-mark">*</span> 입력한 정보는 영양 정보 계산과 맞춤형 추천에 활용됩니다.</p>
+                <button type="submit" class="profile-save-button">
+                    <span th:text="#{common.save}">저장</span>
+                    <span aria-hidden="true">→</span>
+                </button>
+            </div>
+        </form>
+    </section>
 </main>
 </body>
 </html>

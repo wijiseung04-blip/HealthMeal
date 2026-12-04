@@ -1,91 +1,208 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title th:text="|#{mypage.goals} - HealthMeal|">내 영양 목표 - HealthMeal</title>
-	<link rel="stylesheet" href="/css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|#{mypage.goals} - HealthMeal|">내 영양 목표 - HealthMeal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
-<main th:with="ref=${personal.reference}, p=${personal.profile}">
-	<p><a href="/mypage" th:text="#{goals.back}">← 마이페이지</a></p>
-	<h1 th:text="#{mypage.goals}">내 영양 목표</h1>
-	<p class="warn small" th:text="#{goals.disclaimer}">의료 기준 아님</p>
-	<p class="notice" th:if="${message}" th:text="${@tr.t(message)}">저장했습니다</p>
-	<p class="error" th:if="${error}" th:text="${@tr.t(error)}">오류</p>
 
-	<section>
-		<h2><span th:text="#{goals.daily}">하루 기준</span> <small class="muted" th:text="#{goals.kdri}">2020 한국인 영양소 섭취기준</small></h2>
-		<p th:if="${!ref.personalized}" class="warn">
-			<a href="/mypage/profile" th:text="#{goals.profileLink}">프로필</a> <span th:text="#{goals.profileNeed}">안내</span>
-		</p>
-		<p th:if="${ref.personalized}" class="muted">
-			<span th:text="#{goals.profileSummary(${p.age}, ${#messages.msg('sex.' + p.sex.name())}, ${p.heightCm}, ${p.weightKg}, ${#messages.msg('activity.short.' + p.activity.name())})}">30세</span>
-			<a href="/mypage/profile" th:text="#{common.edit}">수정</a>
-		</p>
-		<table>
-			<thead><tr><th th:text="#{detail.col.nutrient}">영양소</th><th th:text="#{goals.daily}">하루 기준</th><th th:text="#{goals.basis}">근거</th></tr></thead>
-			<tbody>
-			<tr><td th:text="${@tr.d('에너지')}">에너지</td><td class="num" th:text="${ref.energy == null} ? #{goals.needProfile} : ${#numbers.formatDecimal(ref.energy, 1, 'COMMA', 0, 'POINT') + ' kcal'}">2,200 kcal</td><td class="muted" th:text="#{goals.basis.energy}">근거</td></tr>
-			<tr><td th:text="${@tr.d('나트륨')}">나트륨</td><td class="num" th:text="#{common.atMost(${#numbers.formatDecimal(ref.sodiumMax, 1, 'COMMA', 0, 'POINT')}, 'mg')}">2,300 mg</td><td class="muted" th:text="#{goals.basis.sodium}">근거</td></tr>
-			<tr><td th:text="${@tr.d('단백질')}">단백질</td><td class="num" th:text="${ref.proteinMin == null} ? '-' : #{common.atLeast(${#numbers.formatDecimal(ref.proteinMin, 1, 1)}, 'g')}">55 g</td><td class="muted" th:text="#{goals.basis.protein}">근거</td></tr>
-			<tr><td th:text="${@tr.d('탄수화물')}">탄수화물</td><td class="num" th:text="${ref.carbMin == null} ? #{goals.needProfile} : ${#numbers.formatDecimal(ref.carbMin, 1, 0) + '~' + #numbers.formatDecimal(ref.carbMax, 1, 0) + ' g'}">300~350 g</td><td class="muted" th:text="#{goals.basis.carb}">근거</td></tr>
-			<tr><td th:text="${@tr.d('당류')}">당류</td><td class="num" th:text="${ref.sugarMax == null} ? #{goals.needProfile} : #{common.atMost(${#numbers.formatDecimal(ref.sugarMax, 1, 0)}, 'g')}">100 g</td><td class="muted" th:text="#{goals.basis.sugar}">근거</td></tr>
-			<tr><td th:text="${@tr.d('총 포화 지방산')}">총 포화 지방산</td><td class="num" th:text="${ref.saturatedFatMax == null} ? #{goals.needProfile} : #{common.below(${#numbers.formatDecimal(ref.saturatedFatMax, 1, 0)}, 'g')}">15 g</td><td class="muted" th:text="#{goals.basis.satFat}">근거</td></tr>
-			</tbody>
-		</table>
-	</section>
+<main class="goals-page" th:with="ref=${personal.reference}, p=${personal.profile}">
+    <p>
+	    <a class="goals-back-link" th:href="@{/mypage}" th:text="#{goals.back}">
+	        ← 마이페이지
+	    </a>
+	</p>
 
-	<section>
-		<h2><span th:text="#{goals.mine}">내 목표</span> <small class="muted" th:text="#{goals.mine.note}">1순위가 주목표</small></h2>
-		<form th:action="@{/mypage/goals/regenerate}" method="post" class="inline">
-			<button type="submit" th:text="#{goals.regenerate}">최근 검진 결과로 목표 만들기</button>
-		</form>
-		<p class="muted small" th:text="#{goals.regenerate.note}">안내</p>
-		<p th:if="${personal.goals.empty}" th:text="#{goals.none}">없음</p>
-		<table th:if="${!personal.goals.empty}">
-			<thead><tr><th th:text="#{goals.col.rank}">순위</th><th th:text="#{detail.col.nutrient}">영양소</th><th th:text="#{goals.col.target}">목표 (하루)</th><th th:text="#{goals.basis}">근거</th><th th:text="#{goals.col.usedIn}">쓰이는 곳</th><th></th></tr></thead>
-			<tbody>
-			<tr th:each="g, st : ${personal.goals}">
-				<td th:text="${st.count == 1} ? #{goals.primary} : #{goals.secondaryN(${st.count - 1})}">주목표</td>
-				<td th:text="${@tr.d(g.nutrient)}">나트륨</td>
-				<td class="num" th:switch="${g.type.name()}">
-					<span th:case="'MAX'" th:text="#{common.atMost(${#numbers.formatDecimal(g.max, 1, 'COMMA', 0, 'POINT')}, ${g.unit()})}">2,000 mg 이하</span>
-					<span th:case="'MIN'" th:text="#{common.atLeast(${#numbers.formatDecimal(g.min, 1, 'COMMA', 0, 'POINT')}, ${g.unit()})}">60 g 이상</span>
-					<span th:case="*" th:text="|${#numbers.formatDecimal(g.min, 1, 'COMMA', 0, 'POINT')}~${#numbers.formatDecimal(g.max, 1, 'COMMA', 0, 'POINT')} ${g.unit()}|">범위</span>
-				</td>
-				<td>
-					<small class="badge" th:text="${g.source == 'CHECKUP'} ? #{goals.source.checkup} : #{goals.source.user}">검진</small>
-					<small class="muted" th:text="${@tr.t(g.reason)}">혈압이 기준 이상</small>
-				</td>
-				<td><small th:text="${g.preset().isPresent()} ? #{goals.usedIn(${#messages.msg('goal.' + g.preset().get().name())})} : #{goals.usedIn.meals}">저나트륨</small></td>
-				<td>
-					<form th:action="@{/mypage/goals/{id}/delete(id=${g.id})}" method="post" class="inline"><button type="submit" th:text="#{common.delete}">삭제</button></form>
-				</td>
-			</tr>
-			</tbody>
-		</table>
+    <header class="goals-page-heading">
+        <div>
+            <p class="goals-kicker">HEALTHMEAL NUTRITION</p>
+            <h1 th:text="#{mypage.goals}">내 영양 목표</h1>
+            <p>나의 건강 상태와 영양 기준을 확인하고 목표를 관리해 보세요.</p>
+        </div>
+        <span class="goals-heading-leaf" aria-hidden="true">❧</span>
+    </header>
 
-		<h3 th:text="#{goals.edit}">목표 추가·수정</h3>
-		<form th:action="@{/mypage/goals}" method="post" class="goal-form">
-			<label><span th:text="#{detail.col.nutrient}">영양소</span>
-				<select name="nutrient"><option th:each="n : ${nutrients}" th:value="${n}" th:text="${@tr.d(n)} + ' (' + ${units.get(n)} + ')'">나트륨</option></select>
-			</label>
-			<label><span th:text="#{goals.type}">형태</span>
-				<select name="type">
-					<option value="MAX" th:text="#{goals.type.MAX}">이하 (상한)</option>
-					<option value="MIN" th:text="#{goals.type.MIN}">이상 (하한)</option>
-					<option value="RANGE" th:text="#{goalType.RANGE}">범위</option>
-				</select>
-			</label>
-			<label><span th:text="#{goals.lower}">아래값</span> <input type="number" step="0.1" name="min" th:placeholder="#{goals.lower.hint}"></label>
-			<label><span th:text="#{goals.upper}">위값</span> <input type="number" step="0.1" name="max" th:placeholder="#{goals.upper.hint}"></label>
-			<label><span th:text="#{goals.col.rank}">순위</span> <input type="number" name="priority" min="1" value="1"></label>
-			<button type="submit" th:text="#{common.save}">저장</button>
-		</form>
-		<p class="muted small" th:text="#{goals.edit.note}">이미 있는 영양소를 고르면 그 목표를 고칩니다. 목표는 하루 기준이며, 식사 조합은 한 끼 기준(1/3)으로 나눠 씁니다.</p>
-	</section>
+    <p class="goals-disclaimer warn small" th:text="#{goals.disclaimer}">서비스 추천용 참고 기준이며 의료 기준이 아닙니다. 치료 중이라면 의료진의 지시를 따르세요.</p>
+    <div class="goals-feedback" th:if="${message != null or error != null}">
+        <p class="notice goals-alert" th:if="${message}" th:text="${@tr.t(message)}">저장했습니다</p>
+        <p class="error goals-alert goals-alert-error" th:if="${error}" th:text="${@tr.t(error)}">오류</p>
+    </div>
+
+    <!--/* 하루 기준 */-->
+    <section class="goals-panel goals-daily-panel">
+        <div class="goals-section-heading">
+            <div>
+                <p class="goals-section-kicker">DAILY REFERENCE</p>
+                <h2><span class="goals-heading-icon" aria-hidden="true">◷</span><span th:text="#{goals.daily}">하루 기준</span></h2>
+            </div>
+            <span class="goals-source-label" th:text="#{goals.kdri}">2020 한국인 영양소 섭취기준</span>
+        </div>
+
+        <p th:if="${!ref.personalized}" class="goals-profile-notice">
+            <span aria-hidden="true">ⓘ</span>
+            <a href="/mypage/profile" th:href="@{/mypage/profile}" th:text="#{goals.profileLink}">프로필 입력</a>
+            <span th:text="#{goals.profileNeed}">프로필을 입력하면 개인 기준을 확인할 수 있습니다.</span>
+        </p>
+
+        <div class="goals-profile-summary" th:if="${ref.personalized}">
+            <span class="goals-profile-summary-icon" aria-hidden="true">♙</span>
+            <span th:text="#{goals.profileSummary(${p.age}, ${#messages.msg('sex.' + p.sex.name())}, ${p.heightCm}, ${p.weightKg}, ${#messages.msg('activity.short.' + p.activity.name())})}">30세 · 남성 · 170cm · 70kg · 저활동적</span>
+            <a href="/mypage/profile" th:href="@{/mypage/profile}" th:text="#{common.edit}">수정</a>
+        </div>
+
+        <div class="goals-table-wrap">
+            <table class="goals-reference-table">
+                <thead>
+                    <tr>
+                        <th th:text="#{detail.col.nutrient}">영양소</th>
+                        <th th:text="#{goals.daily}">하루 기준</th>
+                        <th th:text="#{goals.basis}">근거</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td th:text="${@tr.d('에너지')}">에너지</td>
+                        <td class="goals-value-cell" th:text="${ref.energy == null} ? #{goals.needProfile} : ${#numbers.formatDecimal(ref.energy, 1, 'COMMA', 0, 'POINT') + ' kcal'}">2,200 kcal</td>
+                        <td class="goals-basis-cell" th:text="#{goals.basis.energy}">에너지필요추정량</td>
+                    </tr>
+                    <tr>
+                        <td th:text="${@tr.d('나트륨')}">나트륨</td>
+                        <td class="goals-value-cell" th:text="#{common.atMost(${#numbers.formatDecimal(ref.sodiumMax, 1, 'COMMA', 0, 'POINT')}, 'mg')}">2,300 mg 이하</td>
+                        <td class="goals-basis-cell" th:text="#{goals.basis.sodium}">근거</td>
+                    </tr>
+                    <tr>
+                        <td th:text="${@tr.d('단백질')}">단백질</td>
+                        <td class="goals-value-cell" th:text="${ref.proteinMin == null} ? '-' : #{common.atLeast(${#numbers.formatDecimal(ref.proteinMin, 1, 1)}, 'g')}">55 g 이상</td>
+                        <td class="goals-basis-cell" th:text="#{goals.basis.protein}">근거</td>
+                    </tr>
+                    <tr>
+                        <td th:text="${@tr.d('탄수화물')}">탄수화물</td>
+                        <td class="goals-value-cell" th:text="${ref.carbMin == null} ? #{goals.needProfile} : ${#numbers.formatDecimal(ref.carbMin, 1, 0) + '~' + #numbers.formatDecimal(ref.carbMax, 1, 0) + ' g'}">300~350 g</td>
+                        <td class="goals-basis-cell" th:text="#{goals.basis.carb}">근거</td>
+                    </tr>
+                    <tr>
+                        <td th:text="${@tr.d('당류')}">당류</td>
+                        <td class="goals-value-cell" th:text="${ref.sugarMax == null} ? #{goals.needProfile} : #{common.atMost(${#numbers.formatDecimal(ref.sugarMax, 1, 0)}, 'g')}">100 g 이하</td>
+                        <td class="goals-basis-cell" th:text="#{goals.basis.sugar}">근거</td>
+                    </tr>
+                    <tr>
+                        <td th:text="${@tr.d('총 포화 지방산')}">총 포화 지방산</td>
+                        <td class="goals-value-cell" th:text="${ref.saturatedFatMax == null} ? #{goals.needProfile} : #{common.below(${#numbers.formatDecimal(ref.saturatedFatMax, 1, 0)}, 'g')}">15 g 미만</td>
+                        <td class="goals-basis-cell" th:text="#{goals.basis.satFat}">근거</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!--/* 내 목표 */-->
+    <section class="goals-panel goals-mine-panel">
+        <div class="goals-section-heading">
+            <div>
+                <p class="goals-section-kicker">MY NUTRITION TARGETS</p>
+                <h2><span class="goals-heading-icon" aria-hidden="true">◎</span><span th:text="#{goals.mine}">내 목표</span></h2>
+                <p class="goals-section-description" th:text="#{goals.mine.note}">1순위가 주목표입니다.</p>
+            </div>
+            <form th:action="@{/mypage/goals/regenerate}" method="post" class="goals-regenerate-form">
+                <button type="submit" class="goals-secondary-button">
+                    <span aria-hidden="true">↻</span>
+                    <span th:text="#{goals.regenerate}">최근 검진 결과로 목표 만들기</span>
+                </button>
+            </form>
+        </div>
+
+        <p class="goals-regenerate-note" th:text="#{goals.regenerate.note}">검진으로 만든 목표만 다시 만들고 직접 정하거나 고친 목표는 그대로 둡니다.</p>
+        <p class="goals-empty" th:if="${personal.goals.empty}" th:text="#{goals.none}">아직 목표가 없습니다. 검진 결과로 만들거나 아래에서 직접 추가하세요.</p>
+
+        <div class="goals-table-wrap" th:if="${!personal.goals.empty}">
+            <table class="goals-target-table">
+                <thead>
+                    <tr>
+                        <th th:text="#{goals.col.rank}">순위</th>
+                        <th th:text="#{detail.col.nutrient}">영양소</th>
+                        <th th:text="#{goals.col.target}">목표 (하루)</th>
+                        <th th:text="#{goals.basis}">근거</th>
+                        <th th:text="#{goals.col.usedIn}">쓰이는 곳</th>
+                        <th>관리</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="g, st : ${personal.goals}">
+                        <td><span class="goals-rank-badge" th:text="${st.count == 1} ? #{goals.primary} : #{goals.secondaryN(${st.count - 1})}">주목표</span></td>
+                        <td class="goals-nutrient-cell" th:text="${@tr.d(g.nutrient)}">나트륨</td>
+                        <td class="goals-value-cell" th:switch="${g.type.name()}">
+                            <span th:case="'MAX'" th:text="#{common.atMost(${#numbers.formatDecimal(g.max, 1, 'COMMA', 0, 'POINT')}, ${g.unit()})}">2,000 mg 이하</span>
+                            <span th:case="'MIN'" th:text="#{common.atLeast(${#numbers.formatDecimal(g.min, 1, 'COMMA', 0, 'POINT')}, ${g.unit()})}">60 g 이상</span>
+                            <span th:case="*" th:text="|${#numbers.formatDecimal(g.min, 1, 'COMMA', 0, 'POINT')}~${#numbers.formatDecimal(g.max, 1, 'COMMA', 0, 'POINT')} ${g.unit()}|">범위</span>
+                        </td>
+                        <td>
+                            <span class="goals-source-badge" th:text="${g.source == 'CHECKUP'} ? #{goals.source.checkup} : #{goals.source.user}">검진</span>
+                            <small class="goals-reason-text" th:text="${@tr.t(g.reason)}">혈압이 기준 이상</small>
+                        </td>
+                        <td><small th:text="${g.preset().isPresent()} ? #{goals.usedIn(${#messages.msg('goal.' + g.preset().get().name())})} : #{goals.usedIn.meals}">저나트륨</small></td>
+                        <td>
+                            <form th:action="@{/mypage/goals/{id}/delete(id=${g.id})}" method="post" class="goals-delete-form">
+                                <button type="submit" class="goals-delete-button" th:text="#{common.delete}">삭제</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!--/* 목표 추가·수정 */-->
+    <section class="goals-panel goals-edit-panel">
+        <div class="goals-section-heading">
+            <div>
+                <p class="goals-section-kicker">CUSTOMIZE YOUR GOAL</p>
+                <h2><span class="goals-heading-icon" aria-hidden="true">＋</span><span th:text="#{goals.edit}">목표 추가·수정</span></h2>
+            </div>
+        </div>
+
+        <form th:action="@{/mypage/goals}" method="post" class="goal-form goals-custom-form">
+            <label class="goals-form-field">
+                <span th:text="#{detail.col.nutrient}">영양소</span>
+                <select name="nutrient">
+                    <option th:each="n : ${nutrients}" th:value="${n}" th:text="${@tr.d(n) + ' (' + units.get(n) + ')'}">나트륨 (mg)</option>
+                </select>
+            </label>
+
+            <label class="goals-form-field">
+                <span th:text="#{goals.type}">형태</span>
+                <select name="type">
+                    <option value="MAX" th:text="#{goals.type.MAX}">이하 (상한)</option>
+                    <option value="MIN" th:text="#{goals.type.MIN}">이상 (하한)</option>
+                    <option value="RANGE" th:text="#{goalType.RANGE}">범위</option>
+                </select>
+            </label>
+
+            <label class="goals-form-field">
+                <span th:text="#{goals.lower}">아래값</span>
+                <input type="number" step="0.1" name="min" th:placeholder="#{goals.lower.hint}">
+            </label>
+
+            <label class="goals-form-field">
+                <span th:text="#{goals.upper}">위값</span>
+                <input type="number" step="0.1" name="max" th:placeholder="#{goals.upper.hint}">
+            </label>
+
+            <label class="goals-form-field goals-priority-field">
+                <span th:text="#{goals.col.rank}">순위</span>
+                <input type="number" name="priority" min="1" value="1">
+            </label>
+
+            <button type="submit" class="goals-save-button">
+                <span th:text="#{common.save}">저장</span>
+                <span aria-hidden="true">→</span>
+            </button>
+        </form>
+
+        <p class="goals-edit-note" th:text="#{goals.edit.note}">이미 있는 영양소를 고르면 그 목표를 고칩니다. 목표는 하루 기준이며, 식사 조합은 한 끼 기준(1/3)으로 나눠 씁니다.</p>
+    </section>
 </main>
 </body>
 </html>

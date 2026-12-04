@@ -24,15 +24,18 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
 
                 // 비회원 접근 가능: 공통 페이지 및 정적 리소스
-                .requestMatchers(
-                    "/",
-                    "/signup",
-                    "/login",
-                    "/css/**",
-                    "/js/**",
-                    "/images/**",
-                    "/error"
-                ).permitAll()
+            		.requestMatchers(
+            			    "/",
+            			    "/signup",
+            			    "/login",
+            			    "/terms",
+            			    "/privacy",
+            			    "/support",
+            			    "/css/**",
+            			    "/js/**",
+            			    "/images/**",
+            			    "/error"
+            			).permitAll()
 
                 // 비회원 GET 요청 허용
                 .requestMatchers(

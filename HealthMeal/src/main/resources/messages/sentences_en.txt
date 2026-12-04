@@ -210,3 +210,10 @@ AI 교차검토 규칙(사람 확인 전)	AI cross-checked rule (not yet confirm
 코코넛 향이 없어짐	No coconut aroma
 콩 향이 남	Soy aroma remains
 훈연·짠맛이 없어져 간을 더 해야 할 수 있음, 생고기라 충분히 익힘	No smoky/salty taste, so it may need more seasoning; it is raw meat, so cook thoroughly
+내 영양 목표에 맞춘 추천 레시피	Recipes for your nutrition goals
+오늘의 추천 레시피	Today's recommended recipes
+설정한 영양 목표와 우선순위를 고려한 레시피입니다.	Recipes based on your nutrition goals and priorities.
+영양 균형을 고려해 오늘의 레시피를 추천합니다.	Recipes recommended for a balanced diet.
+현재 추천할 수 있는 레시피가 없습니다.	There are no recipes to recommend right now.
+영양 정보가 충분한 레시피를 찾지 못했습니다.	No recipes with enough nutrition information were found.
+영양 균형을 고려한 추천 레시피입니다.	Recipes recommended for a balanced diet.

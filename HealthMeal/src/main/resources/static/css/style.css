@@ -112,34 +112,14 @@ tr.bundle td { background: #f3f8ee; }
 .star { margin: 0; padding: 2px 8px; font-size: 1.6rem; line-height: 1; background: none; border: none; color: #999; cursor: pointer; text-decoration: none; }
 .star:hover, .star:focus-visible { color: #d4a017; }
 .star.on { color: #e0a800; }
-
-/* ===== 레시피 목록 새 디자인 (.recipe-page 안에서만 적용) ===== */
 .search input[type="hidden"] { display: none; }
-
-main.recipe-page { max-width: 1040px; }
-.recipe-hero { background: linear-gradient(135deg, #eef6ea 0%, #f7fbf5 55%, #e4f1df 100%); border-radius: 16px; padding: 32px 28px 24px; margin: 0 0 24px; }
-.recipe-hero h1 { margin: 0 0 4px; font-size: 2rem; }
-.recipe-hero .subtitle { margin: 0 0 20px; color: #555; }
-.recipe-hero .search { background: #fff; border-radius: 12px; padding: 10px; margin: 0; box-shadow: 0 2px 10px rgba(42, 122, 59, .08); }
-.recipe-hero .search input, .recipe-hero .search select { border: 1px solid #dfe7e1; border-radius: 8px; background: #fff; }
-.recipe-hero .search button { background: #2a7a3b; color: #fff; border: 0; border-radius: 8px; padding: 8px 24px; font-weight: 600; cursor: pointer; }
-.recipe-hero .search button:hover { background: #1f6b30; }
-
-.recipe-page .cards { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
-.recipe-page .cards a { border-color: #e6efe8; border-radius: 12px; box-shadow: 0 1px 4px rgba(0, 0, 0, .04); transition: transform .15s, box-shadow .15s; }
-.recipe-page .cards a:hover, .recipe-page .cards a:focus-visible { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(42, 122, 59, .15); }
-.recipe-page .cards strong { padding-top: 10px; }
-.recipe-page .pager a { padding: 6px 14px; border: 1px solid #cfe5d3; border-radius: 999px; background: #fff; text-decoration: none; }
-.recipe-page .pager a:hover { background: #f1f8f2; }
 
 @media (max-width: 700px) {
 	.header { padding: 10px 16px; flex-wrap: wrap; }
 	.main-nav { gap: 16px; }
-	.recipe-hero { padding: 20px 16px; }
 }
 
 /* ===== style.css 맨 아래에 이어서 추가 (식사 조합 전용: .meals-page 안에서만 적용) ===== */
-main.meals-page { max-width: 1040px; }
 .meals-page h1 { display: flex; align-items: center; gap: 10px; font-size: 2rem; margin: 0 0 8px; }
 .meals-page .title-icon { flex: none; }
 
@@ -149,92 +129,22 @@ main.meals-page { max-width: 1040px; }
 .meals-page p.tip a { color: #1f6b30; font-weight: 600; }
 
 /* 필터 카드 */
-.meals-page .meal-filter { background: #fff; border: 1px solid #e6efe8; border-radius: 14px; padding: 16px 20px; margin: 16px 0; gap: 16px 20px; box-shadow: 0 2px 10px rgba(42, 122, 59, .06); }
-.meals-page .meal-filter fieldset.row { margin: 0; flex-wrap: wrap; }
-.meals-page .meal-filter legend { font-size: 0.85em; color: #555; padding: 0; margin-bottom: 4px; }
-.meals-page .meal-filter select, .meals-page .meal-filter input[type="text"] { border: 1px solid #dfe7e1; border-radius: 8px; padding: 8px; background: #fff; }
-.meals-page .meal-filter input[type="text"] { width: 200px; }
-.meals-page .meal-filter button { margin: 0; padding: 10px 24px; background: #2a7a3b; color: #fff; border: 0; border-radius: 10px; font-weight: 600; cursor: pointer; }
-.meals-page .meal-filter button:hover { background: #1f6b30; }
-.meals-page .criteria { font-size: 0.85em; }
+.meals-page .meal-filter fieldset.row { flex-wrap: wrap; }
 
 /* 결과 안내 */
-.meals-page .status-banner .notice { font-size: 1.1rem; font-weight: 700; margin: 20px 0 12px; }
 
 /* 조합 카드 */
-.meals-page .combos { gap: 20px; }
-.meals-page .combo { background: #fff; border-color: #e6efe8; border-radius: 16px; padding: 18px 20px; box-shadow: 0 2px 10px rgba(42, 122, 59, .06); }
-.meals-page .combo h3 { display: flex; align-items: center; gap: 8px; font-size: 1.15rem; }
-.meals-page .combo h3 .badge { margin-left: 0; padding: 2px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
-.meals-page .combo ul li { padding: 8px 0; border-bottom: 1px dashed #e6efe8; }
-.meals-page .combo ul li:last-child { border-bottom: 0; }
-.meals-page .combo table.nutrients th { background: none; color: #555; font-weight: 600; }
-.meals-page .combo table.nutrients th, .meals-page .combo table.nutrients td { border-bottom-color: #f0f4f1; }
 
 /* 내 식사로 저장 버튼 */
-.meals-page .combo form.save-form { display: block; margin-top: 12px; }
-.meals-page .combo form.save-form button { width: 100%; padding: 9px; background: #fff; color: #2a7a3b; border: 1px solid #2a7a3b; border-radius: 10px; font-weight: 600; cursor: pointer; }
-.meals-page .combo form.save-form button:hover { background: #f1f8f2; }
 
 /* 더 보기 */
-.meals-page p.more { text-align: center; margin: 28px 0; }
-.meals-page p.more a { display: inline-block; padding: 8px 20px; border: 1px solid #cfe5d3; border-radius: 999px; background: #fff; text-decoration: none; font-weight: 600; }
-.meals-page p.more a:hover { background: #f1f8f2; }
 
-/* ===== style.css 맨 아래에 이어서 추가 (로그인·회원가입·레시피 상세) ===== */
+/* ===== style.css 맨 아래에 이어서 추가 (레시피 상세) ===== */
 
 /* 공통: 화면에는 안 보이고 스크린리더만 읽는 글자 */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
-/* ---------- 로그인 / 회원가입 (.auth-page) ---------- */
-main.auth-page { max-width: none; margin: 0; padding: 0; }
-.auth-hero { position: relative; overflow: hidden; min-height: calc(100vh - 57px); display: flex; align-items: center;
-	background: radial-gradient(circle at 10% 15%, #e3f1de 0, transparent 42%), radial-gradient(circle at 92% 10%, #dff0da 0, transparent 38%), linear-gradient(135deg, #f5faf2 0%, #eaf5e6 55%, #f7fbf5 100%); }
-.auth-inner { width: 100%; max-width: 1100px; margin: 0 auto; padding: 40px 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 440px); gap: 48px; align-items: center; }
-
-.auth-headline { margin: 0 0 16px; font-size: 2.5rem; line-height: 1.3; color: #222; }
-.auth-headline span { display: block; }
-.auth-headline .line1 { font-weight: 600; }
-.auth-headline .line2 { font-weight: 800; }
-.auth-headline .brand { color: #1f6b30; font-weight: 800; }
-.auth-headline .line2 .brand { display: inline; }
-.auth-desc { margin: 0 0 28px; font-size: 1.1rem; line-height: 1.6; color: #333; }
-
-.auth-features { list-style: none; margin: 0 0 24px; padding: 0; display: flex; gap: 28px; flex-wrap: wrap; }
-.auth-features li { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: .9rem; font-weight: 600; color: #333; }
-.auth-features .ficon { width: 60px; height: 60px; border-radius: 50%; background: #fff; color: #2a7a3b; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(42, 122, 59, .12); }
-.auth-art-svg { display: block; width: 100%; max-width: 420px; height: auto; margin-top: 8px; }
-
-.auth-card { background: #fff; border: 1px solid #e6efe8; border-radius: 20px; padding: 36px 32px 28px; box-shadow: 0 12px 40px rgba(42, 122, 59, .12); }
-.auth-card h1 { margin: 0 0 6px; text-align: center; font-size: 1.7rem; }
-.auth-card .auth-sub { margin: 0 0 24px; text-align: center; font-size: .9rem; color: #555; }
-.auth-card .msg { margin: 0 0 12px; text-align: center; }
-
-.auth-card .field { position: relative; display: block; margin: 14px 0 0; }
-.auth-card .lbl { display: block; margin: 16px 0 6px; font-weight: 600; font-size: .9rem; }
-.auth-card .lbl + .field { margin-top: 0; }
-.auth-card .req { color: #d32f2f; }
-.auth-card .field svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #2a7a3b; pointer-events: none; }
-.auth-card form .field input { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 13px 14px 13px 44px; border: 1px solid #dfe7e1; border-radius: 12px; background: #fff; font: inherit; }
-.auth-card form .field input:focus { outline: 2px solid rgba(42, 122, 59, .25); border-color: #2a7a3b; }
-.auth-card .error { margin: 6px 0 0; font-size: .85rem; }
-.auth-card .msg.error { margin: 0 0 12px; }
-
-.auth-card form button.auth-submit { display: block; width: 100%; margin-top: 22px; padding: 14px; border: 0; border-radius: 12px; background: linear-gradient(90deg, #4a9a5c, #2a7a3b); color: #fff; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
-.auth-card form button.auth-submit:hover { background: linear-gradient(90deg, #3f8f52, #1f6b30); }
-.auth-card .auth-links { margin: 18px 0 0; text-align: center; font-size: .9rem; }
-.auth-card .auth-links a { color: #444; text-decoration: none; }
-.auth-card .auth-links a:hover { color: #2a7a3b; text-decoration: underline; }
-
-@media (max-width: 860px) {
-	.auth-inner { grid-template-columns: 1fr; gap: 24px; padding: 24px 16px; }
-	.auth-headline { font-size: 1.8rem; }
-	.auth-art-svg, .auth-features { display: none; }
-	.auth-card { padding: 28px 20px 22px; }
-}
-
 /* ---------- 레시피 상세 (.detail-page) ---------- */
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 main.detail-page { max-width: 1040px; }
 
 .detail-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; align-items: center; padding: 24px; border-radius: 20px; overflow: hidden;
@@ -304,6 +214,7 @@ ol.step-list li img { display: block; max-width: 320px; width: 100%; border-radi
 /* =========================================
    HealthMeal 마이페이지 전용 디자인
    기존 style.css 맨 아래에 추가
+========================================= */
 
 main.mypage-page {
     width: 100%;
@@ -747,12 +658,11 @@ main.mypage-page {
 
 .mypage-favorite-list {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
 }
 
 .mypage-favorite-item {
-    position: relative;
     min-width: 0;
     overflow: hidden;
     border: 1px solid #edf0eb;
@@ -766,15 +676,6 @@ main.mypage-page {
     box-shadow: 0 7px 18px rgba(42, 122, 59, .10);
 }
 
-.favorite-thumb {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 76px;
-    background: linear-gradient(135deg, #e8f2df, #f8f7e9);
-    color: #548c53;
-    font-size: 2rem;
-}
 
 .favorite-info {
     display: flex;
@@ -923,10 +824,6 @@ main.mypage-page {
     background: #fff3f1;
 }
 
-.saved-meal-items {
-    margin: 3px 0;
-}
-
 /* ---------- 파일 업로드 ---------- */
 
 .mypage-upload-form {
@@ -1021,7 +918,7 @@ main.mypage-page {
     }
 
     .mypage-favorite-list {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
@@ -1156,7 +1053,6 @@ main.mypage-page {
 
 /* ---- 식사 조합: 저장 결과 ---- */
 .save-banner { padding: 12px 16px; border-radius: 12px; background: #e6f4ea; border: 1px solid #bfdcc5; font-weight: 600; }
-.meals-page .combo form.save-form button:disabled { opacity: .7; cursor: progress; }
 .meals-page .combo form.save-form button.is-saved,
 .meals-page .combo form.save-form button.is-saved:disabled { opacity: 1; cursor: default; background: #2a7a3b; color: #fff; border-color: #2a7a3b; }
 
@@ -1166,64 +1062,1723 @@ main.mypage-page {
 .save-toast a { color: #fff; text-decoration: underline; white-space: nowrap; }
 
 /* ---- 마이페이지: 저장한 식사 조합(펼쳐 보기) ---- */
-.saved-meal-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.saved-meal { border: 1px solid #e6efe8; border-radius: 14px; background: #fff; }
 .saved-meal[open] { border-color: #2a7a3b; }
-.saved-meal summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 14px 18px; cursor: pointer; list-style: none; }
-.saved-meal summary::-webkit-details-marker { display: none; }
-.saved-meal summary::after { content: "▾"; margin-left: auto; color: #2a7a3b; transition: transform .15s; }
+.saved-meal summary { flex-wrap: wrap; }
+.saved-meal summary::after { margin-left: auto; transition: transform .15s; }
 .saved-meal[open] summary::after { transform: rotate(180deg); }
-.saved-meal summary:hover { background: #f7fbf5; border-radius: 14px; }
-.saved-meal-title { display: flex; flex-direction: column; min-width: 140px; }
-.saved-meal-totals { font-weight: 600; }
-.saved-meal-body { padding: 0 18px 16px; border-top: 1px dashed #e6efe8; }
-.saved-meal-body h3 { margin: 14px 0 8px; font-size: .95rem; color: #555; }
-.saved-meal-items { margin: 0 0 14px; padding-left: 18px; }
+.saved-meal summary:hover { border-radius: 14px; }
+.saved-meal-title { min-width: 140px; }
+.saved-meal-body h3 { color: #555; }
 .saved-meal-items li { margin: 4px 0; }
-.saved-meal-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-/* 영양 퀴즈 게임 (js/nutrition-game.js) */
-.game { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 16px; margin: 16px 0; }
-.game-choices { display: flex; flex-wrap: wrap; gap: 8px; }
-.game-choices button { padding: 8px 14px; border: 1px solid #bbb; border-radius: 20px; background: #fff; cursor: pointer; }
-.game-choices button[aria-pressed="true"] { background: #2a7a3b; border-color: #2a7a3b; color: #fff; }
-.game-levels { border: 0; padding: 0; margin: 12px 0; }
-.game-levels label { display: inline-flex; gap: 4px; align-items: center; margin: 4px 16px 4px 0; }
-.game-levels input { width: auto; display: inline; margin: 0; }
-.game-start { padding: 10px 24px; font-size: 1.05em; background: #2a7a3b; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
-.game-start:disabled { opacity: 0.6; }
-.game-hud { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; font-weight: 600; }
-.game-lives { color: #c62828; letter-spacing: 2px; }
-.game-combo { color: #a15c00; }
-.game-timer { height: 8px; background: #eee; border-radius: 4px; overflow: hidden; margin-top: 8px; }
-.game-timer-bar { height: 100%; background: #2a7a3b; transition: width 0.1s linear; }
-.game-timer-bar.low { background: #c62828; }
-.game-seconds { margin: 4px 0 0; text-align: right; }
-.game-prompt { font-size: 1.3em; font-weight: 700; text-align: center; margin: 12px 0; }
-.game-prompt.less { color: #2d4a9a; }
-.game-prompt.more { color: #a1361c; }
-.game-cards { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: stretch; }
-.game-vs { align-self: center; font-weight: 700; color: #888; }
-.game-card { display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 14px; min-height: 140px; border: 2px solid #ddd; border-radius: 10px; background: #fafafa; cursor: pointer; font: inherit; color: inherit; }
-.game-card:hover:not(:disabled), .game-card:focus-visible { border-color: #2a7a3b; background: #f2f8f3; }
-.game-card:disabled { cursor: default; }
-.game-card .key { font-size: 0.75em; color: #888; }
-.game-card .name { font-size: 1.05em; word-break: keep-all; }
-.game-card.right { border-color: #2a7a3b; background: #eaf6ec; }
-.game-card.answer { border-color: #2a7a3b; border-style: dashed; }
-.game-card.wrong { border-color: #c62828; background: #fdecea; }
-.game-card .reveal { display: flex; flex-direction: column; gap: 4px; margin-top: auto; }
-/* hidden 속성이 위의 display에 덮이지 않게: 새 문제에서 이전 문제의 수치가 남아 보이던 문제 */
-.game [hidden] { display: none !important; }
-.game-card .value { font-size: 1.2em; font-weight: 700; }
-.game-card .bar { height: 6px; background: #e5e5e5; border-radius: 3px; overflow: hidden; }
-.game-card .fill { display: block; height: 100%; background: #f0a02a; }
-.game-feedback { text-align: center; font-weight: 700; min-height: 1.4em; }
-.game-feedback.ok { color: #2a7a3b; }
-.game-feedback.ng { color: #c62828; }
-.game-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.saved-meal-actions { flex-wrap: wrap; }
 .ai-progress.done { border: 2px solid #2a7a3b; background: #eaf6ec; }
-@media (max-width: 560px) {
-	.game-cards { grid-template-columns: 1fr; }
-	.game-vs { justify-self: center; }
-}
 .ai-progress { margin: 16px auto; max-width: 480px; }
+
+
+/* 저장한 식사 조합 아코디언 */
+.saved-meal-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.saved-meal {
+    border: 1px solid #e6efe8;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.saved-meal summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 18px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.saved-meal summary::-webkit-details-marker {
+    display: none;
+}
+
+.saved-meal summary::after {
+    content: "+";
+    color: #287544;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.saved-meal[open] summary::after {
+    content: "−";
+}
+
+.saved-meal summary:hover {
+    background: #f7faf5;
+}
+
+.saved-meal-title {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.saved-meal-title strong {
+    color: #287544;
+}
+
+.saved-meal-totals {
+    color: #397b4a;
+    font-size: .85rem;
+    font-weight: 700;
+}
+
+.saved-meal-date {
+    font-size: .8rem;
+}
+
+.saved-meal-body {
+    padding: 16px 20px;
+    border-top: 1px solid #edf1ec;
+    background: #fbfdf9;
+}
+
+.saved-meal-body h3 {
+    margin: 0 0 10px;
+    font-size: .95rem;
+}
+
+.saved-meal-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.saved-meal-items li {
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: #eaf3e7;
+    color: #397b4a;
+    font-size: .85rem;
+}
+
+.saved-meal-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+@media (max-width: 600px) {
+    .saved-meal summary {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
+    }
+
+    .saved-meal-date {
+        grid-column: 1;
+    }
+
+    .saved-meal-totals {
+        grid-column: 2;
+        grid-row: 1 / 3;
+    }
+}
+
+
+/* =========================================
+   HealthMeal - 내 프로필 페이지
+========================================= */
+
+main.profile-page {
+    max-width: 900px;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: 36px 24px 80px;
+    color: #27352b;
+}
+
+.profile-page *,
+.profile-page *::before,
+.profile-page *::after {
+    box-sizing: border-box;
+}
+
+.profile-back-link,
+.goals-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 20px;
+    color: #397b4a;
+    font-size: .9rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.profile-back-link:hover,
+.goals-back-link:hover {
+    color: #1f6b30;
+    text-decoration: underline;
+}
+
+.profile-page-heading,
+.goals-page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 26px;
+}
+
+.profile-kicker,
+.goals-kicker {
+    margin: 0 0 6px;
+    color: #719b73;
+    font-size: .75rem;
+    font-weight: 750;
+    letter-spacing: .1em;
+}
+
+.profile-page-heading h1,
+.goals-page-heading h1 {
+    margin: 0 0 8px;
+    color: #24372a;
+    font-size: 1.9rem;
+    font-weight: 800;
+}
+
+.profile-page-description,
+.goals-page-heading > div > p:last-child {
+    margin: 0;
+    color: #788078;
+    font-size: .92rem;
+    line-height: 1.6;
+}
+
+.profile-heading-leaf,
+.goals-heading-leaf {
+    color: #87b876;
+    font-size: 3.4rem;
+    transform: rotate(-25deg);
+}
+
+/* 프로필 입력 카드 */
+
+.profile-form-card {
+    padding: 30px;
+    border: 1px solid #e7eee5;
+    border-radius: 19px;
+    background: #fff;
+    box-shadow: 0 5px 22px rgba(42, 122, 59, .06);
+}
+
+.profile-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 23px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #edf1ec;
+}
+
+.profile-card-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 48px;
+    height: 48px;
+    flex: none;
+    border-radius: 15px;
+    background: #e8f3e8;
+    color: #287544;
+    font-size: 1.7rem;
+}
+
+.profile-card-heading h2 {
+    margin: 0 0 5px;
+    color: #2b3b30;
+    font-size: 1.15rem;
+}
+
+.profile-card-heading p {
+    margin: 0;
+    color: #858d85;
+    font-size: .84rem;
+    line-height: 1.5;
+}
+
+.profile-field-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 23px 22px;
+}
+
+.profile-field-full {
+    grid-column: 1 / -1;
+}
+
+.profile-field-group {
+    min-width: 0;
+}
+
+.profile-field-group > label {
+    display: block;
+    margin: 0 0 9px;
+    color: #39483c;
+    font-size: .92rem;
+    font-weight: 700;
+}
+
+.profile-field-group input,
+.profile-field-group select {
+    display: block;
+    width: 100%;
+    height: 47px;
+    margin: 0;
+    padding: 0 14px;
+    border: 1px solid #dfe8df;
+    border-radius: 10px;
+    outline: none;
+    background: #fbfcfa;
+    color: #303b32;
+    font: inherit;
+    font-size: .92rem;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+}
+
+.profile-field-group input:focus,
+.profile-field-group select:focus {
+    border-color: #579667;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(42, 122, 59, .10);
+}
+
+.profile-input-unit {
+    position: relative;
+}
+
+.profile-input-unit input {
+    padding-right: 48px;
+}
+
+.profile-input-unit > span {
+    position: absolute;
+    top: 50%;
+    right: 15px;
+    transform: translateY(-50%);
+    color: #79907c;
+    font-size: .85rem;
+    pointer-events: none;
+}
+
+.profile-field-help {
+    margin: 8px 0 0;
+    color: #929991;
+    font-size: .79rem;
+    line-height: 1.5;
+}
+
+.profile-field-error {
+    margin: 7px 0 0;
+    color: #c62828;
+    font-size: .82rem;
+}
+
+.profile-form-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid #edf1ec;
+}
+
+.profile-form-footer > p {
+    margin: 0;
+    color: #858d85;
+    font-size: .8rem;
+}
+
+.profile-required-mark {
+    color: #c85c4f;
+    font-weight: 800;
+}
+
+.profile-save-button,
+.goals-save-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    min-width: 145px;
+    padding: 13px 22px;
+    margin: 0;
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(100deg, #3d9253, #237443);
+    color: #fff;
+    font-size: .95rem;
+    font-weight: 750;
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.profile-save-button:hover,
+.goals-save-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(42, 122, 59, .2);
+}
+
+
+/* =========================================
+   HealthMeal - 내 영양 목표 페이지
+========================================= */
+
+main.goals-page {
+    max-width: 1050px;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 auto;
+    padding: 34px 24px 80px;
+    color: #27352b;
+}
+
+.goals-page *,
+.goals-page *::before,
+.goals-page *::after {
+    box-sizing: border-box;
+}
+
+.goals-page-heading {
+    margin-bottom: 19px;
+}
+
+.goals-disclaimer {
+    margin: 0 0 20px;
+    padding: 13px 16px;
+    border: 1px solid #eadba9;
+    border-radius: 11px;
+    background: #fff9e9;
+    color: #826a34;
+    font-size: .83rem;
+    line-height: 1.55;
+}
+
+.goals-feedback {
+    margin-bottom: 17px;
+}
+
+.goals-alert {
+    margin: 0 0 8px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: #edf7ed;
+}
+
+.goals-alert-error {
+    background: #fff0ef;
+}
+
+/* 공통 영양 목표 카드 */
+
+.goals-panel {
+    margin: 0 0 20px;
+    padding: 25px;
+    border: 1px solid #e6eee5;
+    border-radius: 17px;
+    background: #fff;
+    box-shadow: 0 4px 17px rgba(42, 122, 59, .045);
+}
+
+.goals-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.goals-section-kicker {
+    margin: 0 0 5px;
+    color: #81a17b;
+    font-size: .7rem;
+    font-weight: 750;
+    letter-spacing: .1em;
+}
+
+.goals-section-heading h2 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    color: #2d3d30;
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.goals-heading-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #eaf3e6;
+    color: #39814b;
+    font-size: 1.25rem;
+}
+
+.goals-source-label {
+    padding: 7px 11px;
+    border-radius: 8px;
+    background: #f2f7ef;
+    color: #63816a;
+    font-size: .78rem;
+    white-space: nowrap;
+}
+
+.goals-section-description {
+    margin: 7px 0 0;
+    color: #858d85;
+    font-size: .81rem;
+}
+
+/* 프로필 요약 */
+
+.goals-profile-notice {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 12px 14px;
+    margin: 0 0 16px;
+    border-radius: 10px;
+    background: #f7f9f4;
+    color: #737e72;
+    font-size: .85rem;
+}
+
+.goals-profile-notice a {
+    color: #287544;
+    font-weight: 700;
+}
+
+.goals-profile-summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 15px;
+    margin-bottom: 16px;
+    border-radius: 10px;
+    background: #f2f7ef;
+    color: #59695b;
+    font-size: .84rem;
+}
+
+.goals-profile-summary-icon {
+    color: #39814b;
+    font-size: 1.1rem;
+}
+
+.goals-profile-summary a {
+    margin-left: auto;
+    color: #287544;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* 영양 기준표 */
+
+.goals-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e9eee7;
+    border-radius: 11px;
+}
+
+.goals-table-wrap table {
+    width: 100%;
+    min-width: 560px;
+    margin: 0;
+    border-collapse: collapse;
+    font-size: .87rem;
+}
+
+.goals-table-wrap th,
+.goals-table-wrap td {
+    padding: 13px 15px;
+    border-bottom: 1px solid #edf1ec;
+    vertical-align: middle;
+}
+
+.goals-table-wrap th {
+    background: #f2f7ef;
+    color: #526b55;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.goals-table-wrap tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.goals-table-wrap tbody tr:hover td {
+    background: #fbfdf9;
+}
+
+.goals-value-cell {
+    color: #287544;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.goals-basis-cell {
+    color: #858d85;
+    font-size: .81rem;
+}
+
+/* 내 목표 관리 */
+
+.goals-regenerate-form {
+    margin: 0;
+}
+
+.goals-secondary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 9px 15px;
+    margin: 0;
+    border: 1px solid #a8cdae;
+    border-radius: 9px;
+    background: #f7faf5;
+    color: #287544;
+    font-size: .84rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.goals-secondary-button:hover {
+    background: #eaf4e8;
+}
+
+.goals-regenerate-note {
+    margin: -5px 0 17px;
+    color: #899189;
+    font-size: .8rem;
+    line-height: 1.5;
+}
+
+.goals-empty {
+    padding: 22px 15px;
+    margin: 0;
+    border-radius: 10px;
+    background: #f7f9f5;
+    color: #818981;
+    font-size: .88rem;
+    text-align: center;
+}
+
+.goals-rank-badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 7px;
+    background: #e8f3e8;
+    color: #287544;
+    font-size: .78rem;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.goals-source-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #eef4e9;
+    color: #557653;
+    font-size: .73rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.goals-reason-text {
+    display: block;
+    margin-top: 5px;
+    color: #858d85;
+    line-height: 1.5;
+}
+
+.goals-nutrient-cell {
+    color: #303c32;
+    font-weight: 700;
+}
+
+.goals-delete-form {
+    display: inline;
+    margin: 0;
+}
+
+.goals-delete-button {
+    margin: 0;
+    padding: 6px 11px;
+    border: 1px solid #e6ceca;
+    border-radius: 7px;
+    background: #fff;
+    color: #a34c43;
+    font-size: .79rem;
+    cursor: pointer;
+}
+
+.goals-delete-button:hover {
+    background: #fff1ef;
+}
+
+/* 목표 추가 및 수정 */
+
+.goals-edit-panel {
+    background: linear-gradient(135deg, #fff 0%, #fbfdf9 100%);
+}
+
+.goals-custom-form {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+    align-items: end;
+    gap: 12px;
+    margin: 0;
+    padding: 19px;
+    border: 1px solid #e9eee7;
+    border-radius: 12px;
+    background: #f8faf6;
+}
+
+.goals-custom-form .goals-form-field {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 8px;
+    margin: 0;
+}
+
+.goals-form-field > span {
+    color: #506052;
+    font-size: .82rem;
+    font-weight: 700;
+}
+
+.goals-form-field input,
+.goals-form-field select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    margin: 0;
+    padding: 0 9px;
+    border: 1px solid #dce6da;
+    border-radius: 8px;
+    outline: none;
+    background: #fff;
+    color: #303b32;
+    font: inherit;
+    font-size: .83rem;
+}
+
+.goals-form-field input:focus,
+.goals-form-field select:focus {
+    border-color: #579667;
+    box-shadow: 0 0 0 3px rgba(42, 122, 59, .09);
+}
+
+.goals-save-button {
+    min-width: 90px;
+    min-height: 42px;
+    padding: 9px 13px;
+    border-radius: 8px;
+    font-size: .84rem;
+}
+
+.goals-edit-note {
+    margin: 14px 0 0;
+    color: #858d85;
+    font-size: .8rem;
+    line-height: 1.6;
+}
+
+/* 반응형 */
+
+@media (max-width: 850px) {
+    .goals-custom-form {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .goals-save-button {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    .goals-page,
+    .profile-page {
+        padding-right: 18px;
+        padding-left: 18px;
+    }
+}
+
+@media (max-width: 600px) {
+    main.profile-page,
+    main.goals-page {
+        padding: 24px 14px 55px;
+    }
+
+    .profile-heading-leaf,
+    .goals-heading-leaf {
+        display: none;
+    }
+
+    .profile-page-heading h1,
+    .goals-page-heading h1 {
+        font-size: 1.55rem;
+    }
+
+    .profile-form-card,
+    .goals-panel {
+        padding: 19px 15px;
+    }
+
+    .profile-field-grid {
+        grid-template-columns: 1fr;
+        gap: 19px;
+    }
+
+    .profile-field-full {
+        grid-column: auto;
+    }
+
+    .profile-form-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .profile-save-button {
+        width: 100%;
+    }
+
+    .goals-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .goals-source-label {
+        white-space: normal;
+    }
+
+    .goals-custom-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 14px;
+    }
+
+    .goals-save-button {
+        grid-column: 1 / -1;
+    }
+
+    .goals-regenerate-form,
+    .goals-secondary-button {
+        width: 100%;
+    }
+
+    .goals-profile-summary {
+        align-items: flex-start;
+    }
+}
+
+
+
+
+.favorite-thumb {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: linear-gradient(135deg, #e8f2df, #f8f7e9);
+    color: #548c53;
+    font-size: 2rem;
+}
+
+.favorite-thumb img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.favorite-thumb > span {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+
+/* =========================================
+   HealthMeal 식사 조합 페이지 리뉴얼
+========================================= */
+
+main.meals-page {
+    width: 100%;
+    max-width: 1200px;
+    padding: 30px 24px 70px;
+    box-sizing: border-box;
+    color: #28342b;
+}
+
+.meals-page,
+.meals-page * {
+    box-sizing: border-box;
+}
+
+/* ---------- 상단 히어로 ---------- */
+
+.meals-hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 145px;
+    margin: -30px -24px 20px;
+    padding: 26px 38px;
+    overflow: hidden;
+    background: linear-gradient(105deg, #f4f6e9 0%, #f7f5e8 60%, #e9f0dc 100%);
+}
+
+.meals-hero-copy {
+    position: relative;
+    z-index: 2;
+    max-width: 650px;
+}
+
+.meals-kicker {
+    margin: 0 0 7px;
+    color: #72916b;
+    font-size: .7rem;
+    font-weight: 800;
+    letter-spacing: .13em;
+}
+
+.meals-hero h1 {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin: 0 0 8px;
+    color: #26352a;
+    font-size: 1.85rem;
+    font-weight: 800;
+}
+
+.meals-hero-icon {
+    color: #347b49;
+}
+
+.meals-hero-description {
+    margin: 0;
+    color: #606b5e;
+    font-size: .91rem;
+    line-height: 1.6;
+}
+
+.meals-hero-image {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 34%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.meals-hero-image::before {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    content: "";
+    background: linear-gradient(90deg, #f4f6e9 0%, rgba(244,246,233,.15) 55%, transparent 100%);
+}
+
+.meals-hero-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+/* ---------- 개인 영양 목표 안내 ---------- */
+
+.meals-guidance {
+    position: relative;
+    z-index: 3;
+    margin: -2px 0 18px;
+}
+
+.meals-page .meals-guidance .tip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 0;
+    padding: 12px 17px;
+    border: 1px solid #f0dfaa;
+    border-radius: 11px;
+    background: #fff9e9;
+    color: #6b592d;
+    font-size: .85rem;
+}
+
+.meals-page .meals-guidance .tip::before {
+    content: none;
+}
+
+.meals-guidance a {
+    color: #367749;
+    font-weight: 750;
+}
+
+.meals-eating-out {
+    margin: 8px 0;
+}
+
+/* ---------- 설정 필터 ---------- */
+
+.meals-page .meal-filter {
+    display: flex;
+    align-items: center;
+    gap: 13px 18px;
+    margin: 18px 0 13px;
+    padding: 15px 19px;
+    border: 1px solid #e9eee7;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 3px 13px rgba(39, 76, 42, .055);
+}
+
+.meals-page .meal-filter fieldset.row {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.meals-page .meal-filter legend {
+    float: left;
+    margin: 0 8px 0 0;
+    padding: 0;
+    color: #354438;
+    font-size: .85rem;
+    font-weight: 750;
+}
+
+.meals-page .meal-filter fieldset.row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+    color: #555f56;
+    font-size: .8rem;
+    white-space: nowrap;
+}
+
+.meals-page .meal-filter input[type="radio"] {
+    accent-color: #398451;
+}
+
+.meals-page .meal-filter > label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    color: #354438;
+    font-size: .84rem;
+    font-weight: 700;
+}
+
+.meals-page .meal-filter select,
+.meals-page .meal-filter input[type="text"] {
+    min-height: 38px;
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px solid #dfe7df;
+    border-radius: 9px;
+    background: #fff;
+    color: #414b42;
+    font: inherit;
+    font-size: .82rem;
+}
+
+.meals-page .meal-filter input[type="text"] {
+    width: 150px;
+}
+
+.meals-page .meal-filter button {
+    flex: none;
+    min-height: 39px;
+    margin: 0;
+    padding: 9px 23px;
+    border: 0;
+    border-radius: 10px;
+    background: #348451;
+    color: #fff;
+    font-size: .87rem;
+    font-weight: 750;
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+}
+
+.meals-page .meal-filter button:hover {
+    transform: translateY(-1px);
+    background: #246d3d;
+}
+
+/* ---------- 한 끼 영양 기준 ---------- */
+
+.meals-page .criteria {
+    margin: 10px 0 22px;
+    color: #8a9189;
+    font-size: .75rem;
+    line-height: 1.7;
+}
+
+/* ---------- 추천 결과 제목 ---------- */
+
+.meals-result-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 24px 0 14px;
+}
+
+.meals-result-heading > div {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #344638;
+    font-size: 1.05rem;
+    font-weight: 750;
+}
+
+.meals-result-leaf {
+    color: #438b54;
+    font-size: 1.2rem;
+}
+
+.meals-result-count {
+    color: #7b897b;
+    font-size: .8rem;
+}
+
+/* ---------- 추천 상태 ---------- */
+
+.meals-page .status-banner .notice {
+    margin: 12px 0;
+    padding: 12px 15px;
+    border-radius: 10px;
+    background: #eef7eb;
+    color: #347447;
+    font-size: .9rem;
+    font-weight: 700;
+}
+
+.meals-page .status-banner .warn {
+    margin: 12px 0;
+    border-radius: 10px;
+}
+
+/* ---------- 추천 카드 목록 ---------- */
+
+.meals-page .combos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 17px;
+}
+
+.meals-page .combo {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 17px 17px 14px;
+    border: 1px solid #e8ede6;
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 3px 12px rgba(39, 76, 42, .055);
+    transition: transform .2s, box-shadow .2s;
+}
+
+.meals-page .combo:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(39, 76, 42, .10);
+}
+
+.meals-page .combo h3 {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 0 0 12px;
+    color: #344b38;
+    font-size: 1.05rem;
+}
+
+.meals-page .combo h3 > span:first-child {
+    font-weight: 800;
+}
+
+.meals-page .combo h3 .badge {
+    margin: 0;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: #edf5e9;
+    color: #47814d;
+    font-size: .7rem;
+    font-weight: 700;
+}
+
+.meals-page .combo ul {
+    flex: 1;
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+}
+
+.meals-page .combo ul li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    padding: 9px 0;
+    border-bottom: 1px solid #f0f3ee;
+    color: #424d43;
+    font-size: .84rem;
+}
+
+.meals-page .combo ul li:last-child {
+    border-bottom: 0;
+}
+
+.meals-page .combo ul li a {
+    color: #354b38;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.meals-page .combo ul li a:hover {
+    color: #348451;
+    text-decoration: underline;
+}
+
+.meals-page .combo ul li .badge {
+    padding: 3px 7px;
+    background: #f1f5ed;
+    color: #6a8068;
+    font-size: .68rem;
+}
+
+.meals-page .combo ul li small.muted {
+    color: #929a91;
+    font-size: .72rem;
+}
+
+/* ---------- 영양 정보 ---------- */
+
+.meals-page .combo table.nutrients {
+    width: 100%;
+    margin-top: 5px;
+    border-collapse: collapse;
+    table-layout: fixed;
+    background: transparent;
+}
+
+.meals-page .combo table.nutrients th,
+.meals-page .combo table.nutrients td {
+    padding: 7px 3px;
+    border-bottom: 1px solid #eff2ed;
+    background: transparent;
+    font-size: .78rem;
+}
+
+.meals-page .combo table.nutrients th {
+    width: 27%;
+    color: #737d73;
+    font-weight: 600;
+}
+
+.meals-page .combo table.nutrients td.num {
+    width: 38%;
+    color: #344b38;
+    font-weight: 750;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.meals-page .combo table.nutrients td:last-child {
+    width: 35%;
+    padding-left: 8px;
+}
+
+.meals-page .combo .bar {
+    width: 100%;
+    max-width: 75px;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: #edf1eb;
+}
+
+.meals-page .combo .bar > span {
+    border-radius: 99px;
+    background: #70a978;
+}
+
+/* ---------- 추천 이유 ---------- */
+
+.meals-page .combo .reasons {
+    margin-top: 10px;
+    padding: 9px 10px;
+    border-radius: 9px;
+    background: #f7f9f5;
+}
+
+.meals-page .combo .reasons summary {
+    color: #657466;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.meals-page .combo .reasons ul {
+    margin: 8px 0 0;
+}
+
+/* ---------- 저장 버튼 ---------- */
+
+.meals-page .combo form.save-form {
+    display: block;
+    width: 100%;
+    margin-top: 13px;
+}
+
+.meals-page .combo form.save-form button {
+    width: 100%;
+    min-height: 36px;
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px solid #a9c9ae;
+    border-radius: 999px;
+    background: #fff;
+    color: #34794a;
+    font-size: .8rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.meals-page .combo form.save-form button:hover {
+    background: #eff7ed;
+}
+
+.meals-page .combo form.save-form button:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+.meals-page .combo > a {
+    margin-top: 12px;
+    text-align: center;
+}
+
+/* ---------- 더 보기 / 출처 ---------- */
+
+.meals-page p.more {
+    margin: 28px 0;
+    text-align: center;
+}
+
+.meals-page p.more a {
+    display: inline-block;
+    padding: 9px 23px;
+    border: 1px solid #c8ddc9;
+    border-radius: 999px;
+    background: #fff;
+    color: #34794a;
+    font-size: .85rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.meals-page p.more a:hover {
+    background: #f0f7ee;
+}
+
+.meals-page > p.muted:last-of-type {
+    color: #929991;
+    font-size: .76rem;
+}
+
+/* ---------- 반응형 ---------- */
+
+@media (max-width: 900px) {
+    .meals-page .combos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .meals-page .meal-filter {
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 650px) {
+    main.meals-page {
+        padding: 20px 15px 50px;
+    }
+
+    .meals-hero {
+        min-height: 145px;
+        margin: -20px -15px 18px;
+        padding: 22px 18px;
+    }
+
+    .meals-hero h1 {
+        font-size: 1.35rem;
+    }
+
+    .meals-hero-description {
+        max-width: 75%;
+        font-size: .8rem;
+    }
+
+    .meals-hero-image {
+        width: 42%;
+        opacity: .75;
+    }
+
+    .meals-page .meal-filter {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 13px;
+        padding: 15px;
+    }
+
+    .meals-page .meal-filter fieldset.row {
+        flex-wrap: wrap;
+    }
+
+    .meals-page .meal-filter > label {
+        justify-content: space-between;
+    }
+
+    .meals-page .meal-filter select,
+    .meals-page .meal-filter input[type="text"] {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .meals-page .meal-filter button {
+        width: 100%;
+    }
+
+    .meals-page .combos {
+        grid-template-columns: 1fr;
+    }
+
+    .meals-result-heading {
+        align-items: flex-start;
+    }
+}
+
+
+/* =========================================
+   마이페이지 메뉴 클릭 시 정확한 위치로 이동
+========================================= */
+
+/* 부드러운 스크롤 */
+html {
+    scroll-behavior: smooth;
+}
+
+/* 마이페이지 각 영역의 스크롤 도착 위치 보정 */
+.mypage-page #profile-section,
+.mypage-page #goals-section,
+.mypage-page #favorites-section,
+.mypage-page #my-recipes-section,
+.mypage-page #saved-meals-section,
+.mypage-page #saved-recipes-section,
+.mypage-page #checkups-section,
+.mypage-page #values-section {
+    scroll-margin-top: 110px;
+}
+
+
+/* =========================================
+   저장한 식사 조합 - 화살표 디자인
+========================================= */
+
+/* 식사 조합 제목 영역 */
+.mypage-page .saved-meal summary {
+    position: relative;
+    padding-right: 50px;
+    cursor: pointer;
+    transition: background .2s ease;
+}
+
+/* 기존 + 버튼을 화살표로 변경 */
+.mypage-page .saved-meal summary::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - 5px);
+    right: 23px;
+
+    width: 9px;
+    height: 9px;
+
+    border-right: 2px solid #39814e;
+    border-bottom: 2px solid #39814e;
+
+    transform: rotate(45deg);
+    transition: transform .25s ease, border-color .2s ease;
+
+    margin: 0;
+}
+
+/* 펼쳐졌을 때 위쪽 화살표 */
+.mypage-page .saved-meal[open] summary::after {
+    content: "";
+    transform: rotate(225deg);
+    border-color: #287544;
+}
+
+/* 마우스를 올렸을 때 */
+.mypage-page .saved-meal summary:hover {
+    background: #f5f9f2;
+}
+
+/* 열려 있는 식사 조합 */
+.mypage-page .saved-meal[open] {
+    border-color: #8dbb91;
+    box-shadow: 0 4px 14px rgba(42, 122, 59, .08);
+}
+
+/* 열려 있는 제목 영역 */
+.mypage-page .saved-meal[open] summary {
+    background: #f3f8ef;
+    border-bottom: 1px solid #e5eee1;
+}
+
+/* 키보드 접근성 */
+.mypage-page .saved-meal summary:focus-visible {
+    outline: 2px solid #39814e;
+    outline-offset: -2px;
+}
+
+
+
+/* 맞춤 추천 레시피 페이지 */
+.recommended-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+}
+
+.recommended-header {
+    margin-bottom: 40px;
+}
+
+.recommended-header .back-link {
+    display: inline-block;
+    margin-bottom: 24px;
+    color: #56815e;
+    text-decoration: none;
+}
+
+.recommended-header h1 {
+    margin: 0 0 12px;
+    color: #294d35;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.recommended-header p {
+    color: #777;
+    font-size: 15px;
+}
+
+.recommended-count {
+    margin-bottom: 20px;
+    color: #555;
+}
+
+.recommended-count strong {
+    color: #39814e;
+}
+
+.recommended-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.recommended-card {
+    overflow: hidden;
+    border: 1px solid #e7eee7;
+    border-radius: 16px;
+    background: #fff;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.recommended-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(35, 75, 45, .10);
+}
+
+.recommended-card-link {
+    display: block;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+}
+
+.recommended-image {
+    height: 210px;
+    overflow: hidden;
+    background: #f1f5ef;
+}
+
+.recommended-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.recommended-card-content {
+    padding: 20px;
+}
+
+.recommended-rank {
+    display: inline-block;
+    margin-bottom: 10px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #eaf4e9;
+    color: #39814e;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.recommended-card-content h2 {
+    margin: 0 0 8px;
+    color: #294d35;
+    font-size: 19px;
+}
+
+.recommended-category {
+    color: #888;
+    font-size: 13px;
+}
+
+.recommended-nutrition {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0;
+}
+
+.recommended-nutrition span {
+    padding: 6px 9px;
+    border-radius: 7px;
+    background: #f5f7f3;
+    color: #526653;
+    font-size: 12px;
+}
+
+.recommended-reason {
+    margin: 0;
+    color: #64816a;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.recommended-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 40px;
+}
+
+.recommended-pagination a {
+    display: inline-flex;
+    min-width: 36px;
+    height: 36px;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid #e1e9e0;
+    border-radius: 8px;
+    color: #55715a;
+    text-decoration: none;
+}
+
+.recommended-pagination a.active {
+    border-color: #39814e;
+    background: #39814e;
+    color: #fff;
+}
+
+.recommended-bottom {
+    margin-top: 48px;
+    text-align: center;
+}
+
+.recommended-bottom a {
+    color: #39814e;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.empty-message {
+    padding: 60px 20px;
+    border-radius: 14px;
+    background: #f7f9f5;
+    color: #777;
+    text-align: center;
+}
+
+@media (max-width: 900px) {
+    .recommended-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .recommended-page {
+        padding: 32px 16px 60px;
+    }
+
+    .recommended-header h1 {
+        font-size: 24px;
+    }
+
+    .recommended-grid {
+        grid-template-columns: 1fr;
+    }
+}
