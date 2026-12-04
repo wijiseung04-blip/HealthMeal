@@ -440,6 +440,27 @@ class RecipePipelineIntegrationTest {
 	}
 
 	@Test
+	void 뺄_식품은_부위_이름과_레시피_재료로도_거른다() throws Exception {
+		mealItemLoader.load();
+		// 소고기 → 소고기에만 있는 부위(차돌박이 등)와 같은 뜻의 말, 돼지고기에도 있는 등심은 아니다
+		var words = mealPlanService.relatedWords(List.of("소고기"));
+		assertThat(words).contains("차돌박이", "쇠고기", "한우").doesNotContain("등심", "석쇠");
+		// 직접 조리: 재료가 차돌박이(식품 DB "소고기, …, 양지(차돌박이)")인 차돌박이구이는 재료로 걸러진다
+		var home = mealPlanService.plan(MealItemLoader.Situation.HOME, null, null, 0, null, List.of("소고기"));
+		assertThat(home.excludedCount()).isGreaterThan(17);
+		for (int page = 0; page < 5; page++) {
+			mealPlanService.plan(MealItemLoader.Situation.HOME, null, null, page, null, List.of("소고기")).combos()
+					.forEach(c -> c.items().forEach(f -> assertThat(f.name()).doesNotContain("차돌박이", "소고기", "쇠고기")));
+		}
+		var all = jdbc.queryForList("SELECT name FROM meal_items WHERE situation = 'HOME'", String.class);
+		org.junit.jupiter.api.Assumptions.assumeTrue(all.contains("차돌박이구이"));
+		assertThat(mealPlanService.recipesWithIngredient(java.util.Set.of("소고기"), jdbc.query(
+				"SELECT id, slot, name, source_code FROM meal_items WHERE situation = 'HOME'",
+				(rs, n) -> new com.springboot.service.MealPlanner.Food(rs.getLong(1), com.springboot.pipeline.MealItemLoader.Slot.valueOf(rs.getString(2)),
+						rs.getString(3), null, null, 0, null, null, null, null, 0, rs.getString(4))))).contains("차돌박이구이");
+	}
+
+	@Test
 	void 식사_조합을_저장하고_마이페이지에서_보고_지운다() throws Exception {
 		mealItemLoader.load();
 		var csrf = org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf();
@@ -688,6 +709,25 @@ class RecipePipelineIntegrationTest {
 				.andExpect(status().isOk());
 		mvc.perform(get("/recipes").param("q", name).with(asMember))
 				.andExpect(content().string(org.hamcrest.Matchers.not(containsString("rl-star on"))));
+	}
+
+	@Test
+	void 영어_화면에서_영어로_검색하면_영어_이름으로_찾는다() throws Exception {
+		var session = new org.springframework.mock.web.MockHttpSession();
+		mvc.perform(get("/recipes").param("lang", "en").session(session));
+		// 한국어 이름에 '감자'가 없는 "그린매쉬드포테이토"도 영어 이름(…mashed potatoes…)으로 찾는다
+		mvc.perform(get("/recipes").param("q", "potato").session(session))
+				.andExpect(content().string(containsString("Cheese potato croquette")))
+				.andExpect(content().string(containsString("Green mashed potatoes with spinach milk sauce")))
+				.andExpect(content().string(not(containsString("0 recipes"))));
+		// 대소문자 무관, 낱말 여러 개는 모두 들어 있어야
+		mvc.perform(get("/recipes").param("q", "CHEESE Potato").session(session))
+				.andExpect(content().string(containsString("Cheese potato croquette")))
+				.andExpect(content().string(containsString("Sweet Potato Cheese Croquette")))
+				.andExpect(content().string(containsString(">2 recipes<")));
+		// 영어 화면에서도 한국어 검색은 그대로
+		mvc.perform(get("/recipes").param("q", "감자").session(session))
+				.andExpect(content().string(containsString("Cheese potato croquette")));
 	}
 
 	@Test

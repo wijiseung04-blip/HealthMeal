@@ -91,7 +91,12 @@ public class MealPlanService {
 				personal.goal(com.springboot.goal.GoalRules.CARB).map(PersonalGoalService.Goal::max).orElse(null),
 				personal.goal(com.springboot.goal.GoalRules.SAT_FAT).map(PersonalGoalService.Goal::max).orElse(null),
 				personal.goal(com.springboot.goal.GoalRules.FIBER).map(PersonalGoalService.Goal::min).orElse(null));
-		var result = MealPlanner.recommend(situation, foods, target, goal, expandEnglish(excluded, foods, translator::en), Math.max(page, 0), PAGE_SIZE);
+		// 제외 낱말: 적은 말 + 같은 뜻 + 그 식품에만 있는 부위 이름(소고기 → 차돌박이·살치살…) + 영어 낱말
+		Set<String> words = expandEnglish(excluded, foods, translator::en);
+		words.addAll(relatedWords(excluded));
+		// 직접 조리(레시피)는 재료로도 거른다: 재료 이름이나 연결된 식품 이름에 낱말이 있으면 그 레시피 이름을 제외 목록에
+		if (situation == Situation.HOME) words.addAll(recipesWithIngredient(words, foods));
+		var result = MealPlanner.recommend(situation, foods, target, goal, words, Math.max(page, 0), PAGE_SIZE);
 		List<Combo> combos = result.combos();
 
 		// 직접 조리는 레시피 상세(감량·대체)로 이어 준다: 레시피 번호 → 지금 id
@@ -105,6 +110,68 @@ public class MealPlanService {
 		}
 		return new Plan(situation, goal, sex, target, combos, recipeIds, foods.size(),
 				foods.isEmpty() ? MealPlanner.Status.INSUFFICIENT_DATA : result.status(), excluded, result.excludedFoods());
+	}
+
+	/** 같은 식품을 부르는 다른 이름 (식품 DB는 "소고기"로 적는다) */
+	private static final Map<String, List<String>> ALIASES = Map.of(
+			"소고기", List.of("쇠고기", "한우", "우육"),
+			"쇠고기", List.of("소고기", "한우", "우육"),
+			"돼지고기", List.of("돈육", "제육"),
+			"닭고기", List.of("계육", "치킨"));
+	/** 식품 이름 괄호 속에 있지만 부위·품종이 아닌 말 (조리 방법 등) */
+	private static final Set<String> NOT_PARTS = Set.of("석쇠");
+
+	/**
+	 * 한국어 제외 낱말 → 같은 뜻의 말 + 식품 DB에서 그 식품에만 나오는 괄호 속 이름.
+	 * 예: "소고기" → "소고기, 한우(1++등급), 양지(차돌박이), 생것"의 차돌박이. 등심처럼 돼지고기에도 있는 말은 쓰지 않는다
+	 */
+	public Set<String> relatedWords(List<String> excluded) {
+		Set<String> out = new HashSet<>();
+		for (String w : excluded) {
+			if (w.chars().noneMatch(c -> c >= '가' && c <= '힣')) continue;
+			out.addAll(ALIASES.getOrDefault(w, List.of()));
+			List<String> names = jdbc.queryForList("SELECT name FROM foods WHERE name LIKE ?", String.class, w + ",%");
+			if (names.isEmpty()) continue;
+			Set<String> terms = new HashSet<>();
+			java.util.regex.Matcher m;
+			for (String n : names) {
+				m = java.util.regex.Pattern.compile("\\(([^()]*)\\)").matcher(n);
+				while (m.find()) {
+					for (String part : m.group(1).split("[,/·]")) {
+						String t = part.strip();
+						if (t.matches("[가-힣]{2,}") && !NOT_PARTS.contains(t)) terms.add(t);
+					}
+				}
+			}
+			for (String t : terms) {
+				// 다른 식품 이름에도 나오면 쓰지 않는다 (돼지고기 등심 ≠ 소고기)
+				Integer other = jdbc.queryForObject("SELECT COUNT(*) FROM foods WHERE name LIKE ? AND name NOT LIKE ?", Integer.class,
+						"%" + t + "%", w + ",%");
+				if (other != null && other == 0) out.add(t);
+			}
+		}
+		return out;
+	}
+
+	/** 직접 조리 후보 중 재료(재료 이름 또는 연결된 식품 이름)에 낱말이 들어 있는 레시피의 이름 */
+	public Set<String> recipesWithIngredient(Set<String> words, List<Food> foods) {
+		List<String> korean = words.stream().map(String::strip).filter(w -> w.chars().anyMatch(c -> c >= '가' && c <= '힣')).toList();
+		if (korean.isEmpty()) return Set.of();
+		StringBuilder where = new StringBuilder();
+		List<Object> params = new ArrayList<>();
+		for (String w : korean) {
+			if (!where.isEmpty()) where.append(" OR ");
+			where.append("ri.name LIKE ? OR f.name LIKE ?");
+			params.add("%" + w + "%");
+			params.add("%" + w + "%");
+		}
+		Set<String> seqs = new HashSet<>(jdbc.queryForList("SELECT DISTINCT r.seq FROM recipes r JOIN recipe_ingredients ri ON ri.recipe_id = r.id "
+				+ "LEFT JOIN foods f ON f.id = ri.food_id WHERE r.owner_id IS NULL AND (" + where + ")", String.class, params.toArray()));
+		Set<String> out = new HashSet<>();
+		for (Food f : foods) {
+			if (f.slot() != Slot.STAPLE && f.sourceCode() != null && seqs.contains(f.sourceCode())) out.add(f.name());
+		}
+		return out;
 	}
 
 	/**

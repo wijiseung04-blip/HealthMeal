@@ -19,6 +19,15 @@ public interface RecipeRepository extends JpaRepository<Recipe, Long> {
 			  and (:q is null or r.name like concat('%', :q, '%'))
 			  and (:category is null or r.category = :category)""")	
 	Page<Recipe> search(@Param("q") String q, @Param("category") String category, Pageable pageable);
+	/** 영어 화면 검색: 한국어 이름에 검색어가 있거나, 영어 이름에 검색어가 있는 레시피(한국어 이름 목록 names) */
+	@Query("""
+			select r from Recipe r
+			where r.owner is null
+			  and (r.name like concat('%', :q, '%') or r.name in :names)
+			  and (:category is null or r.category = :category)""")
+	Page<Recipe> searchWithNames(@Param("q") String q, @Param("category") String category,
+								 @Param("names") java.util.Collection<String> names, Pageable pageable);
+
 	/** 홈페이지 추천 후보: 회원 개인 레시피를 제외한 공공 레시피 */
 	Page<Recipe> findByOwnerIsNull(Pageable pageable);
 
