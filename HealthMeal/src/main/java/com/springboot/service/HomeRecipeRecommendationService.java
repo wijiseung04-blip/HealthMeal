@@ -17,7 +17,9 @@ import com.springboot.domain.Recipe;
 import com.springboot.repository.RecipeRepository;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -54,15 +56,11 @@ public class HomeRecipeRecommendationService {
         if (personalized) {
             try {
                 personal = goalService.personal(username);
-
-                System.out.println("========== 추천 레시피 디버깅 ==========");
-                System.out.println("로그인 사용자: " + username);
-                System.out.println("조회된 영양 목표 개수: " + personal.goals().size());
-                System.out.println("조회된 영양 목표: " + personal.goals());
+                // 아이디·목표 값(건강 정보)은 로그에 남기지 않는다
+                log.debug("추천: 개인 영양 목표 {}개", personal.goals().size());
 
             } catch (Exception e) {
-                System.out.println("영양 목표 조회 실패!");
-                e.printStackTrace();
+                log.warn("추천: 개인 영양 목표를 읽지 못해 일반 추천으로 대신합니다", e);
 
                 personalized = false;
             }
@@ -141,10 +139,9 @@ public class HomeRecipeRecommendationService {
         } else {
             ranked = rankGenerally(candidates);
         }
-        System.out.println("추천 방식: "
-                + (personalized && personal != null && !personal.goals().isEmpty()
+        log.debug("추천 방식: {}", personalized && personal != null && !personal.goals().isEmpty()
                 ? "개인 영양 목표 기반 추천"
-                : "일반 영양 균형 추천"));
+                : "일반 영양 균형 추천");
 
         List<HomeRecipeCard> result = ranked.stream()
                 .limit(resultSize)
