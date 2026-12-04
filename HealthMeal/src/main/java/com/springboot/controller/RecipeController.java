@@ -4,6 +4,7 @@ import com.springboot.domain.NutritionGoal;
 import com.springboot.service.RecipeService;
 import com.springboot.service.RecipeExportService;
 import com.springboot.service.SavedRecipeService;
+import com.springboot.service.HomeRecipeRecommendationService;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.security.Principal;
@@ -41,6 +42,7 @@ public class RecipeController {
 	private final com.springboot.service.PersonalGoalService goalService;
 	private final com.springboot.service.FavoriteService favoriteService;
 	private final org.springframework.context.MessageSource messageSource;
+	private final HomeRecipeRecommendationService recommendationService;
 
 	/** 개인 레시피는 주인만: 다른 사람에게는 없는 레시피처럼 404 */
 	private void checkVisible(Long id, Principal principal) {
@@ -61,6 +63,42 @@ public class RecipeController {
 		model.addAttribute("q", q);
 		model.addAttribute("category", category);
 		return "recipes/list";
+	}
+	
+	/**
+	 * 개인 영양 목표에 맞춘 추천 레시피 전체 보기
+	 */
+	@GetMapping("/recommended")
+	public String recommended(
+	        @RequestParam(name = "page", defaultValue = "0") int page,
+	        Principal principal,
+	        Model model) {
+
+	    String username = principal == null ? null : principal.getName();
+
+	    var result = recommendationService.recommendAll(username);
+
+	    int pageSize = 12;
+	    var allRecipes = result.recipes();
+
+	    int totalPages = Math.max(1,
+	            (int) Math.ceil((double) allRecipes.size() / pageSize));
+
+	    int currentPage = Math.max(0, Math.min(page, totalPages - 1));
+
+	    int start = currentPage * pageSize;
+	    int end = Math.min(start + pageSize, allRecipes.size());
+
+	    var pageRecipes = allRecipes.subList(start, end);
+
+	    model.addAttribute("recipes", pageRecipes);
+	    model.addAttribute("page", currentPage);
+	    model.addAttribute("totalPages", totalPages);
+	    model.addAttribute("personalized", result.personalized());
+	    model.addAttribute("recommendationTitle", result.title());
+	    model.addAttribute("recommendationDescription", result.description());
+
+	    return "recipes/recommended";
 	}
 
 	/** 영양 목표에 맞춘 감량·대체 후보와 선택한 후보의 전후 비교 */

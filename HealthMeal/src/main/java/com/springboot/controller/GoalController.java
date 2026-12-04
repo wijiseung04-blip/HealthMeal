@@ -34,19 +34,34 @@ public class GoalController {
 		return "goals/profile";
 	}
 
+
 	@PostMapping("/profile")
-	public String saveProfile(@Valid @ModelAttribute("form") ProfileForm form, BindingResult binding, Principal principal, Model model,
-							  RedirectAttributes redirect) {
-		if (binding.hasErrors()) {
-			model.addAttribute("activities", GoalRules.Activity.values());
-			return "goals/profile";
-		}
-		service.saveProfile(principal.getName(), form);
-		// 열량이 바뀌면 검진으로 만든 목표 값도 바뀐다
-		int n = service.regenerate(principal.getName());
-		redirect.addFlashAttribute("message", "프로필을 저장했습니다." + (n > 0 ? " 검진 결과로 만든 목표도 새 기준으로 다시 계산했습니다." : ""));
-		return "redirect:/mypage/goals";
+	public String saveProfile(@Valid @ModelAttribute("form") ProfileForm form,
+	                          BindingResult binding,
+	                          Principal principal,
+	                          Model model,
+	                          RedirectAttributes redirect) {
+	
+	    if (binding.hasErrors()) {
+	        model.addAttribute("activities", GoalRules.Activity.values());
+	        return "goals/profile";
+	    }
+	
+	    service.saveProfile(principal.getName(), form);
+	
+	    // 열량이 바뀌면 검진으로 만든 목표 값도 바뀐다
+	    int n = service.regenerate(principal.getName());
+	
+	    redirect.addFlashAttribute(
+	        "message",
+	        "프로필을 저장했습니다."
+	            + (n > 0 ? " 검진 결과로 만든 목표도 새 기준으로 다시 계산했습니다." : "")
+	    );
+	
+	    // 저장 후 프로필 페이지에 머무르기
+	    return "redirect:/mypage/profile";
 	}
+
 
 	@GetMapping("/goals")
 	public String goals(Principal principal, Model model) {

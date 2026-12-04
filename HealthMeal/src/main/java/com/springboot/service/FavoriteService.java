@@ -22,8 +22,8 @@ public class FavoriteService {
 	private final MemberRepository memberRepository;
 	private final MyRecipeService myRecipeService;
 
-	/** recipeId: 지금 레시피 id (다시 적재되면 같은 번호의 새 id), category: 목록 표시용 */
-	public record Row(Long id, Long recipeId, String recipeName, String category, LocalDateTime createdAt) {
+	/** recipeId: 지금 레시피 id (다시 적재되면 같은 번호의 새 id), category: 목록 표시용, imageUrl: 레시피 대표 사진(없으면 null) */
+	public record Row(Long id, Long recipeId, String recipeName, String category, LocalDateTime createdAt, String imageUrl) {
 	}
 
 	/** 즐겨찾기를 켜거나 끈다. 결과: 켜졌으면 true, 꺼졌으면 false, 볼 수 없는 레시피면 empty */
@@ -59,15 +59,15 @@ public class FavoriteService {
 		return n != null && n > 0;
 	}
 
-	/** 최근 순. 다시 적재되며 없어진 레시피는 recipeId가 null */
+	/** 최근 순. 다시 적재되며 없어진 레시피는 recipeId와 imageUrl이 null */
 	@Transactional(readOnly = true)
 	public List<Row> list(String username) {
 		return jdbc.query("""
-						SELECT f.id, r.id, f.recipe_name, r.category, f.created_at
+						SELECT f.id, r.id, f.recipe_name, r.category, f.created_at, r.main_image
 						FROM recipe_favorites f JOIN users u ON u.id = f.member_id LEFT JOIN recipes r ON r.seq = f.recipe_seq
 						WHERE u.username = ? ORDER BY f.created_at DESC, f.id DESC""",
 				(rs, i) -> new Row(rs.getLong(1), (Long) rs.getObject(2), rs.getString(3), rs.getString(4),
-						rs.getTimestamp(5).toLocalDateTime()), username);
+						rs.getTimestamp(5).toLocalDateTime(), rs.getString(6)), username);
 	}
 
 	public boolean delete(String username, Long favoriteId) {

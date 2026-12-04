@@ -8,7 +8,8 @@
 
     <title th:text="|#{login.title} - HealthMeal|">로그인 - HealthMeal</title>
 
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="/css/style.css">
+	<link rel="stylesheet" href="/css/login.css">
 </head>
 
 <body>
@@ -26,16 +27,15 @@
                 <section class="auth-intro">
 
                     <p class="auth-headline">
-                        <span class="line1"
-                              th:text="#{login.hero.title1}">
-                            건강한 오늘을 위한
-                        </span>
-
-                        <span class="line2">
-                            <span th:text="#{login.hero.title2}">첫걸음,</span>
-                            <span class="brand">HealthMeal</span>
-                        </span>
-                    </p>
+					    <span class="line1"
+					          th:text="#{login.hero.title1}">
+					        건강한 오늘을 위한
+					    </span>
+					    <span class="line2">
+					        <span th:text="#{login.hero.title2}">첫걸음,</span>
+					        <span class="brand">HealthMeal</span>
+					    </span>
+					</p>
 
                     <p class="auth-desc"
                        th:text="#{login.hero.desc}">

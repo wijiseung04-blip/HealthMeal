@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>맞춤 추천 레시피 - HealthMeal</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<main class="recommended-page">
+
+    <section class="recommended-header">
+        <a th:href="@{/}" class="back-link">← 홈으로</a>
+
+        <h1 th:text="${recommendationTitle}">
+            내 영양 목표에 맞춘 추천 레시피
+        </h1>
+
+        <p th:text="${recommendationDescription}">
+            나의 영양 목표와 우선순위를 고려한 레시피입니다.
+        </p>
+    </section>
+
+    <section class="recommended-list">
+
+        <div class="recommended-count">
+            추천 레시피
+            <strong th:text="${recipes.size()}">0</strong>개
+        </div>
+
+        <div th:if="${#lists.isEmpty(recipes)}" class="empty-message">
+            현재 추천할 수 있는 레시피가 없습니다.
+        </div>
+
+        <div class="recommended-grid"
+             th:unless="${#lists.isEmpty(recipes)}">
+
+            <article class="recommended-card"
+                     th:each="recipe, stat : ${recipes}">
+
+                <a th:href="@{/recipes/{id}(id=${recipe.id})}"
+                   class="recommended-card-link">
+
+                    <div class="recommended-image"
+                         th:if="${recipe.mainImage != null and !#strings.isEmpty(recipe.mainImage)}">
+                        <img th:src="${recipe.mainImage}"
+                             th:alt="${recipe.name}">
+                    </div>
+
+                    <div class="recommended-card-content">
+
+                        <span class="recommended-rank"
+                              th:text="${'추천 ' + (page * 12 + stat.index + 1)}">
+                            추천 1
+                        </span>
+
+                        <h2 th:text="${recipe.name}">
+                            레시피 이름
+                        </h2>
+
+                        <p class="recommended-category">
+                            <span th:text="${recipe.category}">카테고리</span>
+                            <span th:if="${recipe.cookingMethod != null}"
+                                  th:text="${' · ' + recipe.cookingMethod}">
+                                조리 방법
+                            </span>
+                        </p>
+
+                        <div class="recommended-nutrition">
+                            <span th:if="${recipe.energy != null}"
+                                  th:text="${'에너지 ' + #numbers.formatDecimal(recipe.energy, 1, 1) + ' kcal'}">
+                            </span>
+
+                            <span th:if="${recipe.protein != null}"
+                                  th:text="${'단백질 ' + #numbers.formatDecimal(recipe.protein, 1, 1) + ' g'}">
+                            </span>
+
+                            <span th:if="${recipe.sodium != null}"
+                                  th:text="${'나트륨 ' + #numbers.formatDecimal(recipe.sodium, 1, 1) + ' mg'}">
+                            </span>
+                        </div>
+
+                        <p class="recommended-reason"
+                           th:text="${recipe.recommendationReason}">
+                            영양 목표를 고려한 추천 레시피입니다.
+                        </p>
+
+                    </div>
+                </a>
+            </article>
+
+        </div>
+
+    </section>
+
+    <nav class="recommended-pagination"
+         th:if="${totalPages > 1}">
+
+        <a th:if="${page > 0}"
+           th:href="@{/recipes/recommended(page=${page - 1})}">
+            이전
+        </a>
+
+        <a th:each="number : ${#numbers.sequence(0, totalPages - 1)}"
+           th:href="@{/recipes/recommended(page=${number})}"
+           th:text="${number + 1}"
+           th:classappend="${number == page} ? 'active' : ''">
+        </a>
+
+        <a th:if="${page < totalPages - 1}"
+           th:href="@{/recipes/recommended(page=${page + 1})}">
+            다음
+        </a>
+
+    </nav>
+
+    <div class="recommended-bottom">
+        <a th:href="@{/recipes}">전체 레시피 둘러보기 →</a>
+    </div>
+
+</main>
+
+</body>
+</html>

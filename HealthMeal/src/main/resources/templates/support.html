@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="HealthMeal 고객센터">
+    <title>고객센터 - HealthMeal</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/info.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<main class="info-page">
+
+    <section class="info-hero">
+        <p class="info-eyebrow">HEALTHMEAL SUPPORT</p>
+        <h1>고객센터</h1>
+        <p>HealthMeal 이용에 관한 궁금한 점을 확인해 보세요.</p>
+    </section>
+
+    <div class="info-content">
+
+        <section class="info-section">
+            <h2>자주 묻는 질문</h2>
+
+            <div class="support-item">
+                <h3>Q. HealthMeal은 어떤 서비스인가요?</h3>
+                <p>
+                    공공 식품 데이터를 활용하여 레시피와 식사 조합을 제공하고,
+                    개인의 건강 목표에 맞는 식생활 관리를 돕는 서비스입니다.
+                </p>
+            </div>
+
+            <div class="support-item">
+                <h3>Q. 회원가입 없이도 이용할 수 있나요?</h3>
+                <p>
+                    레시피 검색 등 일부 기능은 비회원도 이용할 수 있으며,
+                    개인별 맞춤 추천 등 일부 기능은 로그인이 필요합니다.
+                </p>
+            </div>
+
+            <div class="support-item">
+                <h3>Q. 추천 영양 정보는 정확한가요?</h3>
+                <p>
+                    공공 식품 데이터를 기반으로 제공되며,
+                    실제 조리 방법이나 식재료의 차이에 따라 영양 정보가 달라질 수 있습니다.
+                </p>
+            </div>
+
+            <div class="support-item">
+			    <h3>Q. 비밀번호를 잊어버렸어요.</h3>
+			    <p>
+			        현재 비밀번호 찾기 기능은 제공하지 않습니다.
+			        향후 계정 관리 기능을 통해 개선할 예정입니다.
+			    </p>
+			</div>
+        </section>
+
+        <section class="info-section">
+            <h2>서비스 이용 안내</h2>
+            <p>
+                서비스 이용 중 오류가 발생하거나 개선 의견이 있다면
+                프로젝트 담당자에게 전달해 주세요.
+            </p>
+        </section>
+
+        <div class="info-notice">
+            HealthMeal은 웹 프로그래밍 프로젝트로 제작된 서비스입니다.
+            실제 고객 문의 접수 기능은 현재 별도로 제공하지 않습니다.
+        </div>
+
+    </div>
+
+    <a class="info-back" th:href="@{/}">← 메인 페이지로 돌아가기</a>
+
+</main>
+
+</body>
+</html>
