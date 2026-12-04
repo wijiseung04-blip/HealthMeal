@@ -725,6 +725,8 @@ class RecipePipelineIntegrationTest {
 				.andExpect(content().string(containsString("Cheese potato croquette")))
 				.andExpect(content().string(containsString("Sweet Potato Cheese Croquette")))
 				.andExpect(content().string(containsString(">2 recipes<")));
+		// 메시지의 작은따옴표(always-use-message-format=true라 ''로 적어야 한다)가 빠지지 않는다
+		mvc.perform(get("/terms").session(session)).andExpect(content().string(containsString("HealthMeal&#39;s recommendations")));
 		// 영어 화면에서도 한국어 검색은 그대로
 		mvc.perform(get("/recipes").param("q", "감자").session(session))
 				.andExpect(content().string(containsString("Cheese potato croquette")));
