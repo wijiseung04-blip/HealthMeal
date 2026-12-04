@@ -27,9 +27,9 @@
 .rl-page .rl-body strong { display:block; overflow:hidden; font-size:15px; white-space:nowrap; text-overflow:ellipsis; }
 .rl-page .rl-meta { display:block; margin-top:4px; font-size:12px; color:#777; }
 .rl-page .rl-fav { position:absolute; top:8px; right:8px; margin:0; }
-.rl-page .rl-star { position:absolute; top:8px; right:8px; display:grid; place-items:center; width:30px; height:30px; margin:0; padding:0; border:0; border-radius:50%; background:rgba(0,0,0,.25); color:#fff; cursor:pointer; }
-.rl-page .rl-fav .rl-star { position:static; }
-.rl-page .rl-star.on { color:#ffc93c; }
+.rl-page .rl-cards .rl-star { position:absolute; top:8px; right:8px; display:grid; place-items:center; width:30px; height:30px; margin:0; padding:0; border:0; border-radius:50%; background:rgba(0,0,0,.25); color:#fff; cursor:pointer; }
+.rl-page .rl-cards .rl-fav .rl-star { position:static; }
+.rl-page .rl-cards .rl-star.on { color:#ffc93c; }
 .rl-page .rl-star.on svg { fill:currentColor; }
 
 .rl-page .rl-pager { display:flex; justify-content:center; align-items:center; gap:16px; margin-top:20px; font-size:14px; }
