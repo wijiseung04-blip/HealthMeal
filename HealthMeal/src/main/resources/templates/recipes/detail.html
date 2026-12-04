@@ -4,10 +4,10 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title th:text="|${@tr.d(recipe.name)} - HealthMeal|">레시피 - HealthMeal</title>
-	<link rel="stylesheet" href="/css/style.css">
+	<link rel="stylesheet" th:href="@{/css/style.css}">
 	<meta name="_csrf" th:content="${_csrf?.token}">
 	<meta name="_csrf_header" th:content="${_csrf?.headerName}">
-	<script src="/js/favorite.js" defer></script>
+	<script th:src="@{/js/favorite.js}" defer></script>
 </head>
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
@@ -23,7 +23,7 @@
 						th:data-label-add="#{favorite.add}" th:data-label-remove="#{favorite.remove}"
 						th:data-msg-added="#{favorite.added}" th:data-msg-removed="#{favorite.removed}">☆</button>
 			</form>
-			<a sec:authorize="isAnonymous()" class="star" href="/login" th:title="#{favorite.login}" th:aria-label="#{favorite.login}">☆</a>
+			<a sec:authorize="isAnonymous()" class="star" th:href="@{/login}" th:title="#{favorite.login}" th:aria-label="#{favorite.login}">☆</a>
 		</div>
 
 		<div class="hero-media">
@@ -33,7 +33,7 @@
 
 		<div class="hero-info">
 			<p class="crumbs">
-				<a href="/" th:text="#{detail.home}">홈</a> <span aria-hidden="true">&gt;</span> <a href="/recipes" th:text="#{nav.recipes}">레시피</a>
+				<a th:href="@{/}" th:text="#{detail.home}">홈</a> <span aria-hidden="true">&gt;</span> <a th:href="@{/recipes}" th:text="#{nav.recipes}">레시피</a>
 			</p>
 			<h1 th:text="${@tr.d(recipe.name)}">레시피 이름</h1>
 			<small class="muted" th:if="${@tr.english() and @tr.d(recipe.name) != recipe.name}" th:text="${recipe.name}">원문</small>

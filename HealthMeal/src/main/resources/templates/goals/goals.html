@@ -20,7 +20,7 @@
         <div>
             <p class="goals-kicker">HEALTHMEAL NUTRITION</p>
             <h1 th:text="#{mypage.goals}">내 영양 목표</h1>
-            <p>나의 건강 상태와 영양 기준을 확인하고 목표를 관리해 보세요.</p>
+            <p th:text="#{ui.goals.goals.1}">나의 건강 상태와 영양 기준을 확인하고 목표를 관리해 보세요.</p>
         </div>
         <span class="goals-heading-leaf" aria-hidden="true">❧</span>
     </header>
@@ -126,7 +126,7 @@
                         <th th:text="#{goals.col.target}">목표 (하루)</th>
                         <th th:text="#{goals.basis}">근거</th>
                         <th th:text="#{goals.col.usedIn}">쓰이는 곳</th>
-                        <th>관리</th>
+                        <th th:text="#{ui.goals.goals.2}">관리</th>
                     </tr>
                 </thead>
                 <tbody>

@@ -107,7 +107,7 @@ Windows는 `./gradlew` 대신 `gradlew.bat`. 이클립스에서는 `com.springbo
 ./gradlew bootRun
 ```
 
-→ http://localhost:8080 . 회원가입(아이디·비밀번호) 후 마이페이지에서 프로필·검진 결과를 넣으면 개인 목표가 만들어진다.
+→ http://localhost:8080/HealthMeal . 회원가입(아이디·비밀번호) 후 마이페이지에서 프로필·검진 결과를 넣으면 개인 목표가 만들어진다.
 이클립스·IntelliJ에서는 `com.springboot.HealthMealApplication`을 실행한다.
 
 ### 테스트

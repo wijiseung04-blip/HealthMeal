@@ -4,13 +4,13 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title th:text="|#{hform.title} - HealthMeal|">검진 수치 확인 - HealthMeal</title>
-	<link rel="stylesheet" href="/css/style.css">
-	<script src="/js/loading.js" defer></script>
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+	<script th:src="@{/js/loading.js}" defer></script>
 </head>
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
 <main>
-	<p><a href="/mypage" th:text="#{goals.back}">← 마이페이지</a></p>
+	<p><a th:href="@{/mypage}" th:text="#{goals.back}">← 마이페이지</a></p>
 	<h1 th:text="#{hform.title}">검진 수치 확인</h1>
 
 	<th:block th:if="${prepared.fromFile}">

@@ -3,7 +3,7 @@
 .rl-page *, .rl-page *::before, .rl-page *::after { box-sizing:border-box; }
 .rl-page .rl-inner { max-width:1040px; margin:0 auto; padding:0 16px; }
 
-.rl-page .rl-hero { min-height:176px; padding:44px 0 56px; background:url("/images/recipe-hero.jpg") right center / auto 100% no-repeat, linear-gradient(90deg,#f7f9f3,#e4efd9); }
+.rl-page .rl-hero { min-height:176px; padding:44px 0 56px; background:url("../images/recipe-hero.jpg") right center / auto 100% no-repeat, linear-gradient(90deg,#f7f9f3,#e4efd9); }
 .rl-page .rl-hero h1 { margin:0 0 10px; font-size:32px; line-height:1.2; }
 .rl-page .rl-subtitle { margin:0; font-size:15px; color:#444; }
 
@@ -26,7 +26,11 @@
 .rl-page .rl-body { padding:12px; }
 .rl-page .rl-body strong { display:block; overflow:hidden; font-size:15px; white-space:nowrap; text-overflow:ellipsis; }
 .rl-page .rl-meta { display:block; margin-top:4px; font-size:12px; color:#777; }
-.rl-page .rl-heart { position:absolute; top:8px; right:8px; display:grid; place-items:center; width:30px; height:30px; margin:0; padding:0; border:0; border-radius:50%; background:rgba(0,0,0,.25); color:#fff; cursor:pointer; }
+.rl-page .rl-fav { position:absolute; top:8px; right:8px; margin:0; }
+.rl-page .rl-star { position:absolute; top:8px; right:8px; display:grid; place-items:center; width:30px; height:30px; margin:0; padding:0; border:0; border-radius:50%; background:rgba(0,0,0,.25); color:#fff; cursor:pointer; }
+.rl-page .rl-fav .rl-star { position:static; }
+.rl-page .rl-star.on { color:#ffc93c; }
+.rl-page .rl-star.on svg { fill:currentColor; }
 
 .rl-page .rl-pager { display:flex; justify-content:center; align-items:center; gap:16px; margin-top:20px; font-size:14px; }
 .rl-page .rl-pager a { padding:0 8px; color:inherit; font-size:22px; text-decoration:none; }

@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="HealthMeal 서비스 이용약관">
-    <title>이용약관 - HealthMeal</title>
+    <meta name="description" content="HealthMeal 서비스 이용약관" th:content="#{ui.terms.1}">
+    <title th:text="#{ui.terms.2}">이용약관 - HealthMeal</title>
 
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/info.css}">
@@ -17,23 +17,23 @@
 
     <section class="info-hero">
         <p class="info-eyebrow">HEALTHMEAL GUIDE</p>
-        <h1>이용약관</h1>
-        <p>HealthMeal 서비스를 이용하기 전에 안내 사항을 확인해 주세요.</p>
+        <h1 th:text="#{ui.index.64}">이용약관</h1>
+        <p th:text="#{ui.terms.3}">HealthMeal 서비스를 이용하기 전에 안내 사항을 확인해 주세요.</p>
     </section>
 
     <div class="info-content">
 
         <section class="info-section">
-            <h2>제1조. 서비스 소개</h2>
-            <p>
+            <h2 th:text="#{ui.terms.4}">제1조. 서비스 소개</h2>
+            <p th:text="#{ui.terms.5}">
                 HealthMeal은 공공 식품 데이터를 기반으로 레시피와 식사 조합을
                 제공하고, 사용자의 건강 목표에 맞는 식생활 관리를 돕는 서비스입니다.
             </p>
         </section>
 
         <section class="info-section">
-            <h2>제2조. 서비스 이용</h2>
-            <p>
+            <h2 th:text="#{ui.terms.6}">제2조. 서비스 이용</h2>
+            <p th:text="#{ui.terms.7}">
                 사용자는 서비스를 통해 레시피 검색, 영양 정보 확인,
                 맞춤형 추천 및 식사 조합 기능을 이용할 수 있습니다.
                 일부 기능은 로그인이 필요할 수 있습니다.
@@ -41,35 +41,35 @@
         </section>
 
         <section class="info-section">
-            <h2>제3조. 정보의 활용</h2>
-            <p>
+            <h2 th:text="#{ui.terms.8}">제3조. 정보의 활용</h2>
+            <p th:text="#{ui.terms.9}">
                 서비스에서 제공하는 식품 및 영양 정보는 공공 식품 데이터를
                 기반으로 하며, 데이터의 정확성이나 최신성을 완전히 보장하지 않습니다.
             </p>
         </section>
 
         <section class="info-section">
-            <h2>제4조. 이용 시 유의사항</h2>
-            <p>
+            <h2 th:text="#{ui.terms.10}">제4조. 이용 시 유의사항</h2>
+            <p th:text="#{ui.terms.11}">
                 HealthMeal의 추천 결과는 일반적인 식생활 관리를 위한 참고 정보입니다.
                 의학적 진단, 치료 또는 전문적인 영양 상담을 대신하지 않습니다.
             </p>
         </section>
 
         <section class="info-section">
-            <h2>제5조. 서비스 변경 및 중단</h2>
-            <p>
+            <h2 th:text="#{ui.terms.12}">제5조. 서비스 변경 및 중단</h2>
+            <p th:text="#{ui.terms.13}">
                 서비스 운영 상황에 따라 일부 기능이 변경되거나 중단될 수 있습니다.
             </p>
         </section>
 
-        <div class="info-notice">
+        <div class="info-notice" th:text="#{ui.terms.14}">
             HealthMeal은 웹 프로그래밍 프로젝트의 일환으로 제작된 서비스입니다.
         </div>
 
     </div>
 
-    <a class="info-back" th:href="@{/}">← 메인 페이지로 돌아가기</a>
+    <a class="info-back" th:href="@{/}" th:text="#{ui.privacy.15}">← 메인 페이지로 돌아가기</a>
 
 </main>
 

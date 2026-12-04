@@ -4,9 +4,9 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title th:text="|#{game.title} - HealthMeal|">영양 퀴즈 - HealthMeal</title>
-	<link rel="stylesheet" href="/css/style.css">
-	<link rel="stylesheet" href="/css/game.css">
-	<script src="/js/nutrition-game.js" defer></script>
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+	<link rel="stylesheet" th:href="@{/css/game.css}">
+	<script th:src="@{/js/nutrition-game.js}" defer></script>
 </head>
 <body>
 <div th:replace="~{fragments/header :: header}"></div>

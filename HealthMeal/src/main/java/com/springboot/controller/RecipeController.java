@@ -56,8 +56,12 @@ public class RecipeController {
 					   @RequestParam(name = "category", required = false) String category,
 					   @RequestParam(name = "page", defaultValue = "0") int page,
 					   @RequestParam(name = "goal", required = false) NutritionGoal goal,
-					   Model model) {
+					   Principal principal, Model model) {
 		model.addAttribute("goal", goal);
+		// 카드 오른쪽 위 별(★/☆): 로그인한 회원의 즐겨찾기 레시피 id
+		model.addAttribute("favoriteIds", principal == null ? java.util.Set.of()
+				: favoriteService.list(principal.getName()).stream().map(com.springboot.service.FavoriteService.Row::recipeId)
+				.filter(java.util.Objects::nonNull).collect(java.util.stream.Collectors.toSet()));
 		model.addAttribute("recipes", recipeService.search(q, category, page));
 		model.addAttribute("categories", recipeService.categories());
 		model.addAttribute("q", q);

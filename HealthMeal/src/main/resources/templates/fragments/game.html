@@ -75,7 +75,7 @@
 		<p class="game-actions">
 			<button type="button" data-action="retry" th:text="#{game.retry}">다시</button>
 			<button type="button" data-action="setup" th:text="#{game.change}">바꾸기</button>
-			<a data-role="toMeals" th:unless="${embedded}" href="/meals"></a>
+			<a data-role="toMeals" th:unless="${embedded}" th:href="@{/meals}"></a>
 		</p>
 	</div>
 	<p class="small muted" th:text="#{game.reference}">기준치 출처</p>

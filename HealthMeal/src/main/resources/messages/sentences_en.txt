@@ -217,3 +217,5 @@ AI 교차검토 규칙(사람 확인 전)	AI cross-checked rule (not yet confirm
 현재 추천할 수 있는 레시피가 없습니다.	There are no recipes to recommend right now.
 영양 정보가 충분한 레시피를 찾지 못했습니다.	No recipes with enough nutrition information were found.
 영양 균형을 고려한 추천 레시피입니다.	Recipes recommended for a balanced diet.
+{0} {1} {2} 수준으로 목표를 고려했습니다.	{0} {1} {2} — checked against your goals.
+영양 목표를 고려한 추천	Recommended for your nutrition goals
