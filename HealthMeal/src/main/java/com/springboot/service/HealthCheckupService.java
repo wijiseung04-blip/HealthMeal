@@ -34,51 +34,20 @@ public class HealthCheckupService {
 	private final CheckupFileService fileService;
 	private final com.springboot.checkup.CheckupVision vision;
 
-	/** 판독 작업: 회원마다 하나. 화면 요청과 분리해 백그라운드에서 돌리고 화면은 상태를 묻는다 (Gemini가 2분 넘게 걸릴 때가 있어서) */
-	private final Map<String, AiJob> jobs = new java.util.concurrent.ConcurrentHashMap<>();
-	/** 무료 등급 한도를 생각해 동시에 2건까지만 */
-	private final java.util.concurrent.ExecutorService aiExecutor = java.util.concurrent.Executors.newFixedThreadPool(2, r -> {
-		Thread t = new Thread(r, "checkup-ai");
-		t.setDaemon(true);
-		return t;
-	});
-	/** 성공한 판독 결과를 파일별로 잠시 메모리에 둔다 (다시 눌러도 다시 보내지 않음, DB·로그에는 남기지 않음) */
-	private final Map<Long, Cached> aiCache = new java.util.concurrent.ConcurrentHashMap<>();
-	static final java.time.Duration AI_CACHE_TTL = java.time.Duration.ofMinutes(30);
+	/** 사진 AI 판독: 무료 등급 한도를 생각해 동시에 2건까지 (Gemini가 2분 넘게 걸릴 때가 있어 화면 요청과 분리) */
+	private final CheckupJobs aiJobs = new CheckupJobs("검진 AI 판독", "checkup-ai", 2);
+	/** PDF 수치 읽기(규칙 추출): 같은 방식으로 백그라운드, 대기 화면(영양 퀴즈 게임)이 상태를 묻는다 */
+	private final CheckupJobs extractJobs = new CheckupJobs("검진 PDF 수치 읽기", "checkup-pdf", 2);
 
 	public enum AiState { NONE, RUNNING, DONE, FAILED }
 
 	public record AiStatus(AiState state, long elapsedSeconds, String error) {
 	}
 
-	private static final class AiJob {
-		final Long fileId;
-		final java.time.Instant started = java.time.Instant.now();
-		volatile AiState state = AiState.RUNNING;
-		volatile String error;
-
-		AiJob(Long fileId) {
-			this.fileId = fileId;
-		}
-	}
-
-	/** PDF 수치 읽기(규칙 추출) 작업: AI 판독과 같은 방식으로 백그라운드에서 돌리고 대기 화면(영양 퀴즈 게임)이 상태를 묻는다 */
-	private final Map<String, AiJob> extractJobs = new java.util.concurrent.ConcurrentHashMap<>();
-	private final java.util.concurrent.ExecutorService extractExecutor = java.util.concurrent.Executors.newFixedThreadPool(2, r -> {
-		Thread t = new Thread(r, "checkup-pdf");
-		t.setDaemon(true);
-		return t;
-	});
-	/** 끝난 PDF 추출 결과 (확인 폼이 다시 읽지 않도록 잠시 메모리에만) */
-	private final Map<Long, Cached> extractCache = new java.util.concurrent.ConcurrentHashMap<>();
-
 	@jakarta.annotation.PreDestroy
-	void shutdownAi() {
-		aiExecutor.shutdownNow();
-		extractExecutor.shutdownNow();
-	}
-
-	private record Cached(CheckupExtractor.Result result, java.time.Instant at) {
+	void shutdownJobs() {
+		aiJobs.shutdown();
+		extractJobs.shutdown();
 	}
 
 	/**
@@ -124,25 +93,20 @@ public class HealthCheckupService {
 		if (file.isEmpty() || bytes.isEmpty()) return Optional.empty();
 		boolean image = file.get().isImage();
 		CheckupExtractor.Result r = new CheckupExtractor.Result(false, Map.of(), null);
-		if (!image) {
-			Cached done = cached(extractCache, fileId);
-			r = done != null ? done.result() : extractPdf(fileId, bytes.get());
-		}
+		if (!image) r = extractJobs.result(fileId).orElseGet(() -> extractPdf(fileId, bytes.get()));
 		boolean aiUsed = false;
 		String aiError = null;
 		if (useAi && !r.hasText()) {
 			if (!vision.available()) {
 				aiError = "AI 판독이 설정되지 않았습니다(GEMINI_API_KEY). 결과표를 보면서 직접 입력하세요.";
 			} else {
-				// 판독은 startAiRead()가 백그라운드에서 한다. 여기서는 끝난 결과만 쓴다
-				Cached cached = cached(fileId);
-				AiJob job = jobs.get(username);
-				if (cached != null) {
-					r = cached.result();
+				// 판독은 startAiRead()가 백그라운드에서 한다. 여기서는 끝난 결과(또는 실패 안내)만 쓴다
+				Optional<CheckupExtractor.Result> done = aiJobs.result(fileId);
+				if (done.isPresent()) {
+					r = done.get();
 					aiUsed = true;
-				} else if (job != null && job.fileId.equals(fileId) && job.state == AiState.FAILED) {
-					aiError = job.error;
-					jobs.remove(username, job);
+				} else {
+					aiError = aiJobs.takeFailure(username, fileId).orElse(null);
 				}
 				if (aiUsed) form.setExtractMethod(CheckupForm.AI);
 			}
@@ -156,15 +120,6 @@ public class HealthCheckupService {
 		});
 		return Optional.of(new Prepared(form, true, r.hasText(), r.values().size(), file.get().getOriginalName(),
 				image, aiUsed, vision.available(), aiError));
-	}
-
-	private Cached cached(Long fileId) {
-		return cached(aiCache, fileId);
-	}
-
-	private static Cached cached(Map<Long, Cached> cache, Long fileId) {
-		cache.values().removeIf(c -> c.at().plus(AI_CACHE_TTL).isBefore(java.time.Instant.now()));
-		return cache.get(fileId);
 	}
 
 	/** 규칙 추출. 읽지 못하면 글자 없는 결과 (내용은 기록하지 않는다) */
@@ -184,35 +139,21 @@ public class HealthCheckupService {
 	public Optional<AiStatus> startExtract(String username, Long fileId) throws IOException {
 		Optional<CheckupFile> file = fileService.find(username, fileId);
 		if (file.isEmpty()) return Optional.empty();
-		if (file.get().isImage() || cached(extractCache, fileId) != null) return Optional.of(new AiStatus(AiState.DONE, 0, null));
-		AiJob running = extractJobs.get(username);
-		if (running != null && running.fileId.equals(fileId) && running.state == AiState.RUNNING) return Optional.of(status(running));
+		if (file.get().isImage() || extractJobs.result(fileId).isPresent()) return Optional.of(new AiStatus(AiState.DONE, 0, null));
+		var running = extractJobs.job(username).filter(j -> j.isFor(fileId) && j.state == AiState.RUNNING);
+		if (running.isPresent()) return Optional.of(running.get().status());
 		Optional<byte[]> bytes = fileService.readBytes(username, fileId);
 		if (bytes.isEmpty()) return Optional.empty();
-		AiJob job = new AiJob(fileId);
-		extractJobs.put(username, job);
-		extractExecutor.submit(() -> {
-			try {
-				CheckupExtractor.Result r = extractPdf(fileId, bytes.get());
-				extractCache.put(fileId, new Cached(r, java.time.Instant.now()));
-				job.state = AiState.DONE;
-				log.info("검진 PDF 수치 읽기: fileId={}, 항목 {}개, {}초", fileId, r.values().size(), seconds(job)); // 수치는 기록하지 않는다
-			} catch (RuntimeException e) {
-				log.warn("검진 PDF 수치 읽기 실패: fileId={}, {}", fileId, e.getClass().getSimpleName());
-				job.error = "수치를 읽지 못했습니다. 직접 입력하세요.";
-				job.state = AiState.FAILED;
-			}
-		});
-		return Optional.of(status(job));
+		return Optional.of(extractJobs.start(username, fileId, () -> extractPdf(fileId, bytes.get()), e -> {
+			log.warn("검진 PDF 수치 읽기 실패: fileId={}, {}", fileId, e.getClass().getSimpleName());
+			return "수치를 읽지 못했습니다. 직접 입력하세요.";
+		}));
 	}
 
 	/** PDF 수치 읽기 상태 (본인 파일만, 아니면 empty) */
 	public Optional<AiStatus> extractStatus(String username, Long fileId) {
 		if (fileService.find(username, fileId).isEmpty()) return Optional.empty();
-		if (cached(extractCache, fileId) != null) return Optional.of(new AiStatus(AiState.DONE, 0, null));
-		AiJob job = extractJobs.get(username);
-		if (job == null || !job.fileId.equals(fileId)) return Optional.of(new AiStatus(AiState.NONE, 0, null));
-		return Optional.of(status(job));
+		return Optional.of(extractJobs.status(username, fileId));
 	}
 
 	/**
@@ -222,10 +163,10 @@ public class HealthCheckupService {
 	public Optional<AiStatus> startAiRead(String username, Long fileId) throws IOException {
 		Optional<CheckupFile> file = fileService.find(username, fileId);
 		if (file.isEmpty()) return Optional.empty();
-		if (cached(fileId) != null) return Optional.of(new AiStatus(AiState.DONE, 0, null));
-		AiJob running = jobs.get(username);
-		if (running != null && running.state == AiState.RUNNING) {
-			if (running.fileId.equals(fileId)) return Optional.of(status(running));
+		if (aiJobs.result(fileId).isPresent()) return Optional.of(new AiStatus(AiState.DONE, 0, null));
+		var running = aiJobs.job(username).filter(j -> j.state == AiState.RUNNING);
+		if (running.isPresent()) {
+			if (running.get().isFor(fileId)) return Optional.of(running.get().status());
 			return Optional.of(new AiStatus(AiState.FAILED, 0, "다른 파일을 판독하는 중입니다. 끝난 뒤 다시 시도하세요."));
 		}
 		if (!vision.available()) {
@@ -233,46 +174,21 @@ public class HealthCheckupService {
 		}
 		byte[] bytes = fileService.readBytes(username, fileId).orElseThrow();
 		String mime = CheckupFileService.Kind.ofStored(file.get().getStoredName()).mimeType();
-		AiJob job = new AiJob(fileId);
-		jobs.put(username, job);
-		aiExecutor.submit(() -> {
-			try {
-				CheckupExtractor.Result r = vision.read(bytes, mime);
-				aiCache.put(fileId, new Cached(r, java.time.Instant.now()));
-				job.state = AiState.DONE;
-				log.info("검진 AI 판독: fileId={}, 항목 {}개, {}초", fileId, r.values().size(), seconds(job)); // 수치는 기록하지 않는다
-			} catch (com.springboot.checkup.VisionException e) {
-				log.warn("검진 AI 판독 실패: fileId={}, {}, {}초", fileId, e.reason(), seconds(job));
-				job.error = e.userMessage();
-				job.state = AiState.FAILED;
-			} catch (InterruptedException e) {
-				Thread.currentThread().interrupt();
-				job.error = "AI 판독이 중단되었습니다.";
-				job.state = AiState.FAILED;
-			} catch (Exception e) {
-				log.warn("검진 AI 판독 실패: fileId={}, {}", fileId, e.getClass().getSimpleName());
-				job.error = "AI 판독에 실패했습니다. 잠시 뒤 다시 시도하거나 직접 입력하세요.";
-				job.state = AiState.FAILED;
+		return Optional.of(aiJobs.start(username, fileId, () -> vision.read(bytes, mime), e -> {
+			if (e instanceof com.springboot.checkup.VisionException v) {
+				log.warn("검진 AI 판독 실패: fileId={}, {}", fileId, v.reason());
+				return v.userMessage();
 			}
-		});
-		return Optional.of(status(job));
+			if (e instanceof InterruptedException) return "AI 판독이 중단되었습니다.";
+			log.warn("검진 AI 판독 실패: fileId={}, {}", fileId, e.getClass().getSimpleName());
+			return "AI 판독에 실패했습니다. 잠시 뒤 다시 시도하거나 직접 입력하세요.";
+		}));
 	}
 
 	/** 판독 진행 상태 (본인 파일만, 아니면 empty) */
 	public Optional<AiStatus> aiStatus(String username, Long fileId) {
 		if (fileService.find(username, fileId).isEmpty()) return Optional.empty();
-		if (cached(fileId) != null) return Optional.of(new AiStatus(AiState.DONE, 0, null));
-		AiJob job = jobs.get(username);
-		if (job == null || !job.fileId.equals(fileId)) return Optional.of(new AiStatus(AiState.NONE, 0, null));
-		return Optional.of(status(job));
-	}
-
-	private static AiStatus status(AiJob job) {
-		return new AiStatus(job.state, seconds(job), job.error);
-	}
-
-	private static long seconds(AiJob job) {
-		return java.time.Duration.between(job.started, java.time.Instant.now()).toSeconds();
+		return Optional.of(aiJobs.status(username, fileId));
 	}
 
 	/** 검증 후 저장. 오류가 있으면 항목별 메시지를 돌려주고 저장하지 않는다 */

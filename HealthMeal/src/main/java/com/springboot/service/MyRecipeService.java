@@ -5,10 +5,13 @@ import com.springboot.pipeline.IngredientAnalyzer;
 import com.springboot.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.util.*;
@@ -100,7 +103,12 @@ public class MyRecipeService {
 						LEFT JOIN recipe_ingredients ri ON ri.recipe_id = r.id
 						WHERE u.username = ?
 						GROUP BY r.id, r.name, r.category ORDER BY r.id DESC""",
-				(rs, i) -> new Row(rs.getLong("id"), rs.getString("name"), rs.getString("category"), rs.getInt("total"), rs.getInt("computed")),
+				new RowMapper<Row>() {
+					@Override
+					public Row mapRow(ResultSet rs, int rowNum) throws SQLException {
+						return new Row(rs.getLong("id"), rs.getString("name"), rs.getString("category"), rs.getInt("total"), rs.getInt("computed"));
+					}
+				},
 				username);
 	}
 

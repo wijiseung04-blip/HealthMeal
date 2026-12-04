@@ -1,4 +1,4 @@
-<!-- 영양 퀴즈 게임 본체: 게임 화면(game.html)과 AI 판독 대기 화면(health/ai-wait.html)이 함께 쓴다.
+<!-- 영양 퀴즈 게임 본체: 게임 화면(game.html)과 검진 읽기 대기 화면(health/wait.html: PDF·AI 공용)이 함께 쓴다.
      동작은 /js/nutrition-game.js (브라우저에서 실행) -->
 <section th:fragment="game(embedded)" id="game" class="game" th:data-lang="${#locale.language}" th:data-embedded="${embedded}">
 	<script id="game-text" type="application/json" th:inline="javascript">

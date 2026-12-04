@@ -9,9 +9,12 @@ import com.springboot.service.MealPlanner.Food;
 import com.springboot.service.MealPlanner.Target;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.*;
 
 /** 상황(편의점·외식·직접 조리)과 영양 목표에 맞는 한 끼 조합 추천 */
@@ -69,9 +72,14 @@ public class MealPlanService {
 		List<Food> foods = jdbc.query("""
 						SELECT id, slot, name, maker, serving_grams, energy, protein, fat, carbohydrate, sugar, sodium, source_code, saturated_fat, fiber
 						FROM meal_items WHERE situation = ?""",
-				(rs, i) -> new Food(rs.getLong(1), Slot.valueOf(rs.getString(2)), rs.getString(3), rs.getString(4), (Double) rs.getObject(5),
-						rs.getDouble(6), (Double) rs.getObject(7), (Double) rs.getObject(8), (Double) rs.getObject(9), (Double) rs.getObject(10),
-						rs.getDouble(11), rs.getString(12), (Double) rs.getObject(13), (Double) rs.getObject(14)),
+				new RowMapper<Food>() {
+					@Override
+					public Food mapRow(ResultSet rs, int rowNum) throws SQLException {
+						return new Food(rs.getLong(1), Slot.valueOf(rs.getString(2)), rs.getString(3), rs.getString(4), (Double) rs.getObject(5),
+								rs.getDouble(6), (Double) rs.getObject(7), (Double) rs.getObject(8), (Double) rs.getObject(9), (Double) rs.getObject(10),
+								rs.getDouble(11), rs.getString(12), (Double) rs.getObject(13), (Double) rs.getObject(14));
+					}
+				},
 				situation.name());
 		Target target = personal == null ? MealPlanner.target(goal, sex) : MealPlanner.personalized(goal, sex,
 				personal.reference().energy(),

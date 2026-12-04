@@ -221,7 +221,7 @@ ALTER TABLE users DROP COLUMN email;
 
 | 대상 | 방식 | 위치 |
 | --- | --- | --- |
-| 화면 고정 문구 (제목·버튼·표 머리글·안내) | 메시지 리소스 `#{키}` | `resources/messages/messages_ko.properties`, `messages_en.properties` |
+| 화면 고정 문구 (제목·버튼·표 머리글·안내) | 메시지 리소스 `#{키}` | `resources/messages/messages.properties`(기본·한국어), `messages_en.properties` |
 | 입력 오류 메시지 | 제약 애너테이션 `message="{키}"` | 같은 파일 (`config/ValidationConfig`) |
 | 서버가 계산하며 만든 문장 (추천 이유, 목표 근거, 검진 판정, 감량·대체 설명, 알림) | 문장 틀 `{0}`에 숫자·이름을 끼워 번역 `${@tr.t(...)}` | `resources/messages/sentences_en.txt` (`i18n/Translator`) |
 | 공공 데이터 이름 (영양소·분류·조리법·단위) | 직접 만든 사전 `${@tr.d(...)}` | `resources/messages/data_en.csv` |
@@ -426,7 +426,7 @@ MySQL의 `foods`, `nutrition_definitions`, `food_nutrients`, `data_versions`에 
 | 규칙 | 15문제, 목숨 3개, 시간 초과는 오답. 점수 = (100 + 남은 초 × 10) × 콤보 배율(연속 정답마다 +0.1, 최대 2배) × 난이도 배율 |
 | 결과 | 1일 기준치(식약처 영양성분 기준치) 대비 % 막대, 최고 기록(영양소×난이도별, 브라우저 `localStorage`), 틀린 문제 복습, 해당 목표의 식사 조합 추천으로 이동 |
 | 조작 | 마우스·터치, 키보드 `1`/`←`, `2`/`→`, `Enter` |
-| 대기 화면 | 검진 파일을 읽는 두 경우 모두 같은 대기 화면(`health/ai-wait.html`)에 게임을 넣었다: **PDF 수치 읽기**(`/mypage/health/extract`)와 **사진 AI 판독**(`/mypage/health/ai/wait`). 게임 아래에 읽기 경과 시간이 보이고, 끝나면 "수치 읽기가 끝났습니다 / 판독이 끝났습니다"와 **게임 끝내고 결과 보기** 버튼이 나온다(누르면 점수를 기록하고 결과 화면으로). **자동으로 넘어가지 않고 항상 버튼을 눌러야** 결과로 간다(이미 읽은 파일도 같음, 게임을 안 했으면 버튼 이름은 "결과 보기") |
+| 대기 화면 | 검진 파일을 읽는 두 경우 모두 같은 대기 화면(`health/wait.html`)에 게임을 넣었다: **PDF 수치 읽기**(`/mypage/health/extract`)와 **사진 AI 판독**(`/mypage/health/ai/wait`). 게임 아래에 읽기 경과 시간이 보이고, 끝나면 "수치 읽기가 끝났습니다 / 판독이 끝났습니다"와 **게임 끝내고 결과 보기** 버튼이 나온다(누르면 점수를 기록하고 결과 화면으로). **자동으로 넘어가지 않고 항상 버튼을 눌러야** 결과로 간다(이미 읽은 파일도 같음, 게임을 안 했으면 버튼 이름은 "결과 보기") |
 
 게임 규칙 시험(브라우저 없이): `node src/test/js/nutrition-game.test.js`
 
@@ -486,7 +486,8 @@ GitHub에서 아래 도식이 그림으로 보인다(Mermaid).
 ### 1. 전체 그림
 
 데이터를 만드는 쪽(`importData`, 웹과 별도 실행)과 쓰는 쪽(웹 앱)이 **DB를 사이에 두고** 나뉜다.
-영양 계산·판정·조합 같은 핵심 계산은 DB와 무관한 순수 Java 모듈이라 양쪽에서 같이 쓰고 단위 테스트한다.
+영양 계산·판정·조합 같은 핵심 계산은 DB와 무관한 순수 Java 모듈이라 양쪽에서 같이 쓴다.
+영양 퀴즈 게임은 브라우저에서 실행되고, 서버는 문제 재료(JSON)만 준다.
 
 ```mermaid
 flowchart LR
@@ -501,20 +502,22 @@ flowchart LR
         COL["collect"]
         MAT["stats · match<br/>파싱·식품 연결·단위 환산"]
         REV["ai-review<br/>AI 교차검토"]
-        LOAD["load-foods · load-recipes<br/>load-meals"]
+        TR["ai-translate<br/>영어 이름·조리 순서 번역"]
+        LOAD["load-foods · load-recipes<br/>load-meals (batchUpdate)"]
     end
 
     subgraph FILES["저장소 안의 파일 (data/)"]
         RAW["raw/ 원본"]
-        MAP["mapping/ 연결·대체 규칙<br/>(사람·AI 확인 O/AI/X)"]
+        MAP["mapping/ 연결·환산·대체 규칙<br/>(사람·AI 확인 O/AI/X)<br/>translations-en.csv"]
         PARSED["parsed/ 가공 결과"]
     end
 
-    DB[("MySQL")]
+    DB[("MySQL<br/>19개 테이블")]
 
     subgraph WEB["웹 앱 (Spring Boot + Thymeleaf)"]
         CTRL["controller"]
         SVC["service"]
+        I18N["i18n Translator<br/>영어 화면"]
     end
 
     subgraph CORE["순수 계산 모듈 (DB 무관)"]
@@ -524,136 +527,184 @@ flowchart LR
         PLAN["MealPlanner<br/>식사 조합"]
     end
 
+    BROWSER(["브라우저<br/>nutrition-game.js<br/>favorite.js"])
+
     API1 & API2 --> COL --> RAW
     CSV1 --> RAW
     RAW --> MAT --> MAP & PARSED
     MAP --> REV --> MAP
     REV -.공개 데이터만.-> GEM
+    TR -.공개 데이터만.-> GEM
+    TR --> MAP
     RAW & MAP & PARSED --> LOAD --> DB
-    USER(["사용자"]) --> CTRL --> SVC --> DB
+    BROWSER --> CTRL --> SVC --> DB
     SVC --> CORE
+    CTRL --> I18N
+    MAP -.번역 파일.-> I18N
     LOAD --> NUT
     SVC -.검진표 사진 · 회원 동의 시.-> GEM
 ```
 
 ### 2. 데이터 파이프라인 (`./gradlew importData --args="단계"`)
 
+앞 단계(collect·stats·match)는 DB 없이 파일만 만들고, 마지막 `load-*` 단계만 웹 서버 없이 스프링을 띄워(`WebApplicationType.NONE`) DB에 넣는다.
+
 | 단계 | 입력 | 출력 | 키·네트워크 |
 | --- | --- | --- | --- |
 | `collect` | 공공 API | `data/raw/cookrcp01`, `data/raw/food-*` | API 키 필요 |
 | `stats` · `match` | 원본 레시피 재료 문장, 식품 목록 | `data/mapping/*.csv`, `data/parsed/*.csv`, 리포트 | 없음 |
 | `ai-review` | 확인 대기 제안 (식품 연결·대체 규칙·개당 중량) | `data/mapping/*.csv`의 `confirmed`=AI, `data/review/` | Gemini 키 |
-| `ai-translate` | 레시피·재료·식사 후보·식품 이름 (공개 데이터) | `data/mapping/translations-en.csv` (영어 화면용) | Gemini 키 (무료 하루 한도로 나눠 실행) |
-| `load-foods` | `data/raw/food-*` | `foods`, `food_nutrients` | 없음 |
+| `ai-translate` | 레시피·재료·식사 후보·식품 이름, 조리 순서·저염 팁 (공개 데이터) | `data/mapping/translations-en.csv` (영어 화면용) | Gemini 키 (무료 하루 한도로 나눠 실행) |
+| `load-foods` | `data/raw/food-*` | `foods`, `nutrition_definitions`, `food_nutrients`, `data_versions` | 없음 |
 | `load-recipes` | 원본 + `data/mapping` | `recipes`, `recipe_ingredients`, `recipe_steps`, `substitute_pool`, `ingredient_analysis` | 없음 |
 | `load-meals` | `data/raw/meals`, 레시피, `data/parsed` | `meal_items` | 없음 |
 
 ```mermaid
 flowchart TB
-    R1["레시피 원본<br/>재료 문장 '돼지고기 200g'"] --> P["IngredientParser<br/>이름·양·단위"]
-    P --> M["FoodMatcher<br/>식품 DB 연결"]
-    P --> U["UnitConversions<br/>컵·큰술·개 → g"]
-    M --> RS["IngredientAnalyzer<br/>재료 한 줄 = 식품 + g"]
+    R1["레시피 원본<br/>재료 문장 '간장 2큰술(30g)'"] --> P["IngredientParser<br/>이름·양·단위 (정규식)"]
+    P --> M["FoodMatcher<br/>식품 코드 + 등급<br/>EXACT / MANUAL_CONFIRMED / SIMILAR"]
+    P --> U["UnitConversions<br/>큰술·개 → g<br/>(원문 병기의 중앙값)"]
+    HUMAN["사람 확인 CSV<br/>ingredient-mappings-manual<br/>unit-conversions-manual"] --> M & U
+    M --> RS["IngredientResolver<br/>재료 한 줄 = 식품 + g"]
     U --> RS
-    RS --> RL["RecipeLoader"]
-    RL --> RI[("recipe_ingredients")]
+    FL["FoodLoader"] -->|"5,000행씩 batchUpdate"| FN[("foods · food_nutrients")]
+    RS --> RL["RecipeLoader<br/>공공 레시피만 지우고 다시"]
+    RL --> RI[("recipes · recipe_steps<br/>recipe_ingredients")]
     RL --> IA["IngredientAnalysisWriter<br/>조리·영양 역할 2축"]
     IA --> IAT[("ingredient_analysis")]
-    POOL["mapping/substitute-pool.csv"] --> RL --> SP[("substitute_pool")]
+    POOL["mapping/substitute-pool.csv<br/>(X 보류는 제외)"] --> RL --> SP[("substitute_pool")]
+    ML["MealItemLoader<br/>1회 제공량 기준"] --> MI[("meal_items")]
+    FN -.식품 id.-> RL
+    RI -.레시피 1인분.-> ML
 ```
 
-### 3. 웹 앱 계층 (요청이 지나가는 길)
+적재 순서는 `load-foods → load-recipes → load-meals` (뒤 단계가 앞 단계 결과를 참조한다).
+
+### 3. 웹 앱 계층 (컨트롤러 → 서비스 → 계산)
 
 ```mermaid
 flowchart LR
     subgraph C["controller"]
+        HOME["HomeController"]
         RC["RecipeController<br/>RecipeApiController"]
+        FAC["FavoriteApiController<br/>(REST)"]
         MRC["MyRecipeController"]
         MC["MealController"]
-        HC["HealthController<br/>MyPageController"]
+        MPC["MyPageController"]
+        HC["HealthController"]
         GC["GoalController"]
         MBC["MemberController"]
-        FAC["FavoriteApiController<br/>(REST)"]
+        GAC["GameController"]
     end
 
     subgraph S["service"]
         RS["RecipeService<br/>RecipeNutritionService"]
         SS["SubstitutionService<br/>감량·대체"]
         EX["RecipeExportService<br/>SavedRecipeService"]
+        FS["FavoriteService"]
         MRS["MyRecipeService"]
         MPS["MealPlanService<br/>SavedMealService"]
-        HCS["HealthCheckupService<br/>CheckupFileService"]
+        CFS["CheckupFileService"]
+        HCS["HealthCheckupService<br/>(백그라운드 작업)"]
         PGS["PersonalGoalService"]
         MS["MemberService"]
-        FS["FavoriteService"]
+        GS["GameService"]
     end
 
-    subgraph M["순수 계산"]
+    subgraph M["순수 계산 · 외부"]
         NE["NutritionEngine"]
         IRC["IngredientRoleClassifier<br/>IngredientAnalysis"]
         MP["MealPlanner"]
-        CE["CheckupExtractor<br/>CheckupRules"]
+        CE["CheckupExtractor (PDFBox)<br/>CheckupRules"]
         GR["GoalRules"]
         GV["GeminiCheckupVision"]
+        IA2["pipeline<br/>IngredientAnalyzer"]
     end
 
-    RC --> RS & SS & EX
+    RC --> RS & SS & EX & FS
+    FAC --> FS
     MRC --> MRS
     MC --> MPS
+    MPC --> CFS & FS & MPS & EX
     HC --> HCS & PGS
     GC --> PGS
     MBC --> MS
-    RC --> FS
-    FAC --> FS
+    GAC --> GS
 
     RS --> NE
     SS --> RS
     SS --> NE & IRC
     EX --> SS
-    MRS -->|재료 분석| IA2["pipeline<br/>IngredientAnalyzer"]
+    MRS -->|재료 분석| IA2
     MPS --> MP
     MPS --> PGS
     PGS --> GR
     PGS --> HCS
     HCS --> CE & GV
+    HCS --> CFS
 ```
 
 | 기능 | 화면 → 서비스 | 쓰는 테이블 |
 | --- | --- | --- |
 | 레시피 검색·상세·영양 | `RecipeController` → `RecipeService` → `NutritionEngine` | `recipes`, `recipe_ingredients`, `foods`, `food_nutrients` |
-| 감량·대체·전후 비교 | `RecipeController` → `SubstitutionService` | 위 + `substitute_pool`, `recipe_steps` |
+| 감량·대체·전후 비교 | `RecipeController` → `SubstitutionService` | 위 + `substitute_pool`, `recipe_steps`, `ingredient_analysis` |
 | 맞춤 레시피 저장·CSV | `RecipeController` → `SavedRecipeService`·`RecipeExportService` | `user_substitutions` |
-| 레시피 즐겨찾기 | `RecipeController` → `FavoriteService` (레시피 번호로 저장, 다시 적재해도 유지) | `recipe_favorites` |
+| 레시피 즐겨찾기 | `RecipeController`·`FavoriteApiController`(REST) → `FavoriteService` (레시피 번호로 저장) | `recipe_favorites` |
 | 개인 레시피 | `MyRecipeController` → `MyRecipeService` → `IngredientAnalyzer` | `recipes`(owner_id), `recipe_ingredients`, `ingredient_analysis` |
 | 식사 조합 | `MealController` → `MealPlanService` → `MealPlanner` | `meal_items`, `saved_meals` |
-| 검진 업로드·추출·판정 | `MyPageController`·`HealthController` → `HealthCheckupService` | `checkup_files`, `health_checkups`, `checkup_values`(암호화) |
+| 검진 업로드 | `MyPageController` → `CheckupFileService` (파일 서명 검사, `uploads/`에 UUID 이름) | `checkup_files` |
+| 검진 읽기·판정·저장 | `HealthController` → `HealthCheckupService` (PDF 읽기·AI 판독은 백그라운드) | `health_checkups`, `checkup_values`(암호화) |
 | 개인 목표 | `GoalController` → `PersonalGoalService` → `GoalRules` | `member_profiles`, `nutrition_goal_items` |
+| 영양 퀴즈 | `GameController` → `GameService` (문제 재료 JSON) + 브라우저 `nutrition-game.js` | `meal_items` (읽기만) |
 | 회원 | `MemberController` → `MemberService` | `users` |
 
-### 4. 핵심 흐름: 검진 → 목표 → 추천
+### 4. 요청 하나가 지나가는 길
+
+```mermaid
+flowchart LR
+    REQ(["요청"]) --> SEC["SecurityConfig<br/>로그인 · CSRF"]
+    SEC --> INT["인터셉터<br/>MonitoringInterceptor(로그)<br/>LocaleChangeInterceptor(lang)"]
+    INT --> BIND["@InitBinder · @Valid<br/>바인딩 · 검증"]
+    BIND --> CT["Controller<br/>Principal로 본인 확인"]
+    CT --> SV["Service<br/>@Transactional"]
+    SV --> DBX[("MySQL<br/>JPA · JdbcTemplate")]
+    CT --> OUT["화면(Thymeleaf) / JSON / redirect"]
+    CT -.예외.-> EH["@ExceptionHandler<br/>@ControllerAdvice CommonException"]
+```
+
+### 5. 핵심 흐름: 검진 → 목표 → 추천
 
 검진 결과 하나가 목표를 만들고, 그 목표가 레시피 조절과 식사 조합의 기본값이 된다.
+PDF 읽기와 사진 AI 판독은 모두 백그라운드 작업이고, 기다리는 동안 대기 화면에서 영양 퀴즈를 할 수 있다.
 
 ```mermaid
 sequenceDiagram
     actor U as 회원
+    participant P as MyPageController
     participant H as HealthController
     participant HS as HealthCheckupService
     participant AI as GeminiCheckupVision
     participant G as PersonalGoalService
     participant M as MealController·RecipeController
 
-    U->>H: 검진 PDF 또는 사진 올리기
+    U->>P: 검진 PDF 또는 사진 올리기 (파일 서명 검사)
     alt 글자 있는 PDF
-        HS->>HS: CheckupExtractor (규칙 추출)
+        U->>H: 수치 추출 (GET /extract)
+        H->>HS: startExtract (백그라운드, PDFBox + 규칙)
     else 사진·스캔 PDF (동의 시)
+        U->>H: AI로 읽기 (POST /ai, 동의 체크)
         H->>HS: startAiRead (백그라운드)
-        HS->>AI: 결과표 이미지
+        HS->>AI: 결과표 이미지 한 장
         AI-->>HS: 수치 후보 (범위 검사)
     end
-    HS-->>U: 수치 확인 폼 (후보일 뿐)
+    H-->>U: 대기 화면 (위: 영양 퀴즈 / 아래: 경과 시간)
+    loop 2초마다
+        U->>H: 상태 확인 (/status, JSON)
+    end
+    H-->>U: 끝남 알림 + "게임 끝내고 결과 보기" 버튼
+    U->>H: 버튼 → 수치 확인 폼 (후보일 뿐)
     U->>H: 확인·수정 후 저장
-    H->>HS: 암호화 저장 + CheckupRules 판정
+    H->>HS: 암호화 저장 (@Transactional) + CheckupRules 판정
     H->>G: regenerate()
     G->>G: GoalRules (판정 + 프로필 → 하루 목표)
     Note over G: 혈압→저나트륨, 비만→저칼로리,<br/>혈당→저당, 콜레스테롤→저포화지방,<br/>보조: 식이섬유·단백질
@@ -682,4 +733,4 @@ sequenceDiagram
 | `dto` | 폼 객체와 검증 |
 | `config` | 보안, 검진 수치 암호화, 다국어(`MessageConfig`), 유효성 메시지(`ValidationConfig`), 인터셉터 등록(`LoggingConfig`) |
 
-파일 하나하나의 설명(메인 111 · 테스트 29 · 리소스 32): [docs/code-files.md](docs/code-files.md)
+파일 하나하나의 설명(메인 112 · 테스트 29 · 리소스 37): [docs/code-files.md](docs/code-files.md)

@@ -7,9 +7,12 @@ import com.springboot.nutrition.NutritionEngine.Result;
 import com.springboot.repository.RecipeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.*;
 
 @Service
@@ -69,19 +72,24 @@ public class RecipeNutritionService {
                   AND ri.parse_status <> 'NON_FOOD'
                 ORDER BY ri.position
                 """,
-                (rs, i) -> {
-                    String matchGrade = rs.getString(7);
+                new RowMapper<IngredientLine>() {
+                    @Override
+                    public IngredientLine mapRow(ResultSet rs, int rowNum) throws SQLException {
+                        String matchGrade = rs.getString(7);
 
-                    return new IngredientLine(
-                            rs.getString(1),
-                            rs.getString(2),
-                            (Double) rs.getObject(3),
-                            rs.getString(4),
-                            "UNMATCHED".equals(matchGrade) ? null : rs.getString(5),
-                            rs.getString(6),
-                            matchGrade,
-                            rs.getString(8)
-                    );
+                        IngredientLine ingredient = new IngredientLine(
+                                rs.getString(1),
+                                rs.getString(2),
+                                (Double) rs.getObject(3),
+                                rs.getString(4),
+                                "UNMATCHED".equals(matchGrade) ? null : rs.getString(5),
+                                rs.getString(6),
+                                matchGrade,
+                                rs.getString(8)
+                        );
+
+                        return ingredient;
+                    }
                 },
                 recipeId
         );
@@ -163,24 +171,24 @@ public class RecipeNutritionService {
                   AND ri.parse_status <> 'NON_FOOD'
                 ORDER BY ri.recipe_id, ri.position
                 """.formatted(placeholders),
-                (rs, i) -> {
-                    String matchGrade = rs.getString(8);
+                new RowMapper<IngredientWithRecipe>() {
+                    @Override
+                    public IngredientWithRecipe mapRow(ResultSet rs, int rowNum) throws SQLException {
+                        String matchGrade = rs.getString(8);
 
-                    IngredientLine ingredient = new IngredientLine(
-                            rs.getString(2),
-                            rs.getString(3),
-                            (Double) rs.getObject(4),
-                            rs.getString(5),
-                            "UNMATCHED".equals(matchGrade) ? null : rs.getString(6),
-                            rs.getString(7),
-                            matchGrade,
-                            rs.getString(9)
-                    );
+                        IngredientLine ingredient = new IngredientLine(
+                                rs.getString(2),
+                                rs.getString(3),
+                                (Double) rs.getObject(4),
+                                rs.getString(5),
+                                "UNMATCHED".equals(matchGrade) ? null : rs.getString(6),
+                                rs.getString(7),
+                                matchGrade,
+                                rs.getString(9)
+                        );
 
-                    return new IngredientWithRecipe(
-                            rs.getLong(1),
-                            ingredient
-                    );
+                        return new IngredientWithRecipe(rs.getLong(1), ingredient);
+                    }
                 },
                 ids.toArray()
         );

@@ -55,7 +55,7 @@ public class Translator {
 
 	/** 테스트용: 이름 번역 하나 넣기 (번역 파일 없이 확인) */
 	void putForTest(String ko, String en) {
-		data.put(ko, en);
+		data.put(key(ko), en);
 	}
 
 	/** 지금 화면 언어가 영어인지 */
@@ -152,15 +152,25 @@ public class Translator {
 	}
 
 	/** 식품 이름 "돼지고기, 안심, 생것": 통째 번역이 없으면 조각별로 (첫 조각은 이름 번역, 뒤 조각은 이름 또는 조각 사전) */
+	/** 번역 사전의 키: 줄바꿈·연속 공백을 공백 하나로 (DB의 저염 팁은 줄바꿈이 있고, 번역 파일은 한 줄로 저장된다) */
+	/** 조리 순서 앞의 번호 "1. " · "2) " (RecipeService가 화면에서 떼는 것과 같은 규칙) */
+	static String withoutNumber(String s) {
+		return s.replaceFirst("^\\s*\\d+\\s*[.)]\\s*", "");
+	}
+
+	public static String key(String s) {
+		return s.replaceAll("\\s+", " ").strip();
+	}
+
 	private String dataName(String name) {
-		String hit = data.get(name.strip());
+		String hit = data.get(key(name));
 		if (hit != null) return hit;
 		if (name.contains(", ")) {
 			String[] split = name.split(", ");
 			List<String> out = new ArrayList<>();
 			for (int i = 0; i < split.length; i++) {
 				String p = split[i].strip();
-				String en = data.get(p);
+				String en = data.get(key(p));
 				if (en == null && i > 0) en = parts.get(p);
 				out.add(en == null ? p : en);
 			}
@@ -228,7 +238,11 @@ public class Translator {
 			String type = r.get(0).strip();
 			if (type.equals("part")) parts.put(r.get(1).strip(), r.get(2).strip());
 			else if (type.equals("unit")) units.put(r.get(1).strip(), r.get(2).strip());
-			else data.put(r.get(1).strip(), r.get(2).strip());
+			else {
+				data.put(key(r.get(1)), r.get(2).strip());
+				// 조리 순서는 화면에 번호를 뗀 문장으로 나온다 (RecipeService): "1. 무는 씻어…" → "무는 씻어…"로도 찾게
+				if (type.equals("step")) data.putIfAbsent(key(withoutNumber(r.get(1))), withoutNumber(r.get(2)).strip());
+			}
 		}
 	}
 

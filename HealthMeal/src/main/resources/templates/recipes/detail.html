@@ -153,11 +153,11 @@
 	<!-- ===== 조리 방법 + 팁 ===== -->
 	<section class="detail-section" id="steps" th:if="${!recipe.steps.empty or recipe.sodiumTip != null}">
 		<h2 th:text="#{detail.tab.steps}">조리 방법</h2>
-		<p class="muted small" th:if="${@tr.english() and !recipe.steps.empty}" th:text="#{detail.steps.original}">원문</p>
+		<p class="muted small" th:if="${@tr.english() and !recipe.steps.empty and @tr.d(recipe.steps[0].description) == recipe.steps[0].description}" th:text="#{detail.steps.original}">원문</p>
 		<div class="steps-grid" th:classappend="${recipe.sodiumTip == null} ? 'no-tip' : ''">
 			<ol class="steps step-list" th:if="${!recipe.steps.empty}">
 				<li th:each="s : ${recipe.steps}">
-					<p th:text="${s.description?.replaceFirst('^[0-9]+[.)] *', '')}">재료를 손질한다.</p>
+					<p th:text="${@tr.d(s.description)?.replaceFirst('^[0-9]+[.)] *', '')}">재료를 손질한다.</p>
 					<img th:if="${s.image != null}" th:src="${s.image}" th:alt="#{detail.step.alt(${s.no})}" loading="lazy">
 				</li>
 			</ol>
@@ -167,23 +167,9 @@
 					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2a7a3b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.9.7 1.5 1.6 1.5 2.6V17h4v-.5c0-1 .6-1.9 1.5-2.6A6 6 0 0 0 12 3z"/></svg>
 					<span th:text="#{detail.sodiumTip}">저염 조리 팁</span>
 				</h3>
-				<p th:text="${recipe.sodiumTip}">소금 대신 저염된장을 사용합니다.</p>
+				<p th:text="${@tr.d(recipe.sodiumTip)}">소금 대신 저염된장을 사용합니다.</p>
 			</aside>
 		</div>
-	<section th:if="${!recipe.steps.empty}">
-		<h2 th:text="#{detail.steps}">조리 순서</h2>
-		<p class="muted small" th:if="${@tr.english() and @tr.d(recipe.steps[0].description) == recipe.steps[0].description}" th:text="#{detail.steps.original}">원문</p>
-		<ol class="steps">
-			<li th:each="s : ${recipe.steps}">
-				<p th:text="${@tr.d(s.description)}">1. 재료를 손질한다.</p>
-				<img th:if="${s.image != null}" th:src="${s.image}" th:alt="#{detail.step.alt(${s.no})}" loading="lazy">
-			</li>
-		</ol>
-	</section>
-
-	<section th:if="${recipe.sodiumTip != null}">
-		<h2 th:text="#{detail.sodiumTip}">저염 조리 팁</h2>
-		<p th:text="${@tr.d(recipe.sodiumTip)}">소금 대신 저염된장을 사용합니다.</p>
 	</section>
 </main>
 

@@ -1,4 +1,3 @@
-
 package com.springboot.config;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
