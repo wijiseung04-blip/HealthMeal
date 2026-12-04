@@ -4,12 +4,12 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title th:text="|#{hresult.title} - HealthMeal|">검진 결과 - HealthMeal</title>
-	<link rel="stylesheet" href="/css/style.css">
+	<link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
 <main th:with="e=${checkup.evaluation}">
-	<p><a href="/mypage" th:text="#{goals.back}">← 마이페이지</a></p>
+	<p><a th:href="@{/mypage}" th:text="#{goals.back}">← 마이페이지</a></p>
 	<h1 th:text="#{hresult.title}">검진 결과와 영양 목표</h1>
 	<p class="muted">
 		<span th:if="${checkup.examDate != null}" th:text="#{hresult.examDate(${checkup.examDate.toString()})}">검진일</span>
@@ -32,7 +32,7 @@
 				<a th:href="@{/recipes(goal=${g.name()})}" th:text="#{hresult.adjustLink}">이 목표로 레시피 조절하기</a>
 			</li>
 		</ol>
-		<p><span th:text="#{hresult.made}">이 결과로 만들었습니다:</span> <a href="/mypage/goals" th:text="#{mypage.goals}">내 영양 목표</a> · <a href="/mypage/profile" th:text="#{goals.profileLink}">프로필</a> <span th:text="#{hresult.profileHint}">안내</span></p>
+		<p><span th:text="#{hresult.made}">이 결과로 만들었습니다:</span> <a th:href="@{/mypage/goals}" th:text="#{mypage.goals}">내 영양 목표</a> · <a th:href="@{/mypage/profile}" th:text="#{goals.profileLink}">프로필</a> <span th:text="#{hresult.profileHint}">안내</span></p>
 	</section>
 
 	<section>

@@ -36,8 +36,8 @@
         <div class="profile-card-heading">
             <div class="profile-card-icon" aria-hidden="true">♙</div>
             <div>
-                <h2>기본 건강 정보</h2>
-                <p>입력한 정보는 개인별 하루 필요 열량과 영양 목표를 계산하는 데 사용됩니다.</p>
+                <h2 th:text="#{ui.goals.profile.1}">기본 건강 정보</h2>
+                <p th:text="#{ui.goals.profile.2}">입력한 정보는 개인별 하루 필요 열량과 영양 목표를 계산하는 데 사용됩니다.</p>
             </div>
         </div>
 
@@ -83,7 +83,7 @@
                         <option value="" th:text="#{common.notSelected}">선택 안 함</option>
                         <option th:each="a : ${activities}" th:value="${a.name()}" th:text="${#messages.msg('activity.' + a.name())}">저활동적</option>
                     </select>
-                    <p class="profile-field-help">평소 생활 습관과 운동량을 고려해 가장 가까운 항목을 선택해 주세요.</p>
+                    <p class="profile-field-help" th:text="#{ui.goals.profile.3}">평소 생활 습관과 운동량을 고려해 가장 가까운 항목을 선택해 주세요.</p>
                     <p class="profile-field-error" th:if="${#fields.hasErrors('activity')}" th:errors="*{activity}"></p>
                 </div>
 
@@ -96,7 +96,7 @@
             </div>
 
             <div class="profile-form-footer">
-                <p><span class="profile-required-mark">*</span> 입력한 정보는 영양 정보 계산과 맞춤형 추천에 활용됩니다.</p>
+                <p><span class="profile-required-mark">*</span> <th:block th:text="#{ui.goals.profile.4}">입력한 정보는 영양 정보 계산과 맞춤형 추천에 활용됩니다.</th:block></p>
                 <button type="submit" class="profile-save-button">
                     <span th:text="#{common.save}">저장</span>
                     <span aria-hidden="true">→</span>

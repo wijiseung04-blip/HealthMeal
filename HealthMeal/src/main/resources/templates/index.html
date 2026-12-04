@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="공공 식품 데이터를 기반으로 건강 목표에 맞는 레시피와 식사 조합을 추천하는 HealthMeal">
-    <title>HealthMeal | 건강한 식생활의 시작</title>
+    <meta name="description" content="공공 식품 데이터를 기반으로 건강 목표에 맞는 레시피와 식사 조합을 추천하는 HealthMeal" th:content="#{ui.index.1}">
+    <title th:text="#{ui.index.2}">HealthMeal | 건강한 식생활의 시작</title>
     <link rel="stylesheet" th:href="@{/css/style.css}" href="/css/style.css">
     <link rel="stylesheet" th:href="@{/css/home.css}" href="/css/home.css">
 </head>
@@ -21,27 +21,27 @@
             <div class="home-hero-copy">
                 <p class="home-eyebrow">
                     <span class="home-eyebrow-mark" aria-hidden="true">✦</span>
-                    건강한 식생활의 시작
+                    <th:block th:text="#{ui.index.3}">건강한 식생활의 시작</th:block>
                 </p>
 
                 <h1 id="home-hero-title">
-                    AI가 만드는<br>
-                    <span>맞춤형 식단</span> 솔루션
+                    <th:block th:text="#{ui.index.4}">AI가 만드는</th:block><br>
+                    <span th:text="#{ui.index.5}">맞춤형 식단</span> <th:block th:text="#{ui.index.6}">솔루션</th:block>
                 </h1>
 
                 <p class="home-hero-description">
-                    공공 식품 데이터를 기반으로<br class="desktop-only">
-                    당신의 건강을 위한 최적의 레시피와 식단을 추천해 드립니다.
+                    <th:block th:text="#{ui.index.7}">공공 식품 데이터를 기반으로</th:block><br class="desktop-only">
+                    <th:block th:text="#{ui.index.8}">당신의 건강을 위한 최적의 레시피와 식단을 추천해 드립니다.</th:block>
                 </p>
 
                 <div class="home-button-row">
                     <a class="home-button home-button-primary" th:href="@{/recipes}">
                         <span class="home-button-search" aria-hidden="true">⌕</span>
-                        레시피 둘러보기
+                        <th:block th:text="#{ui.index.9}">레시피 둘러보기</th:block>
                         <span aria-hidden="true">→</span>
                     </a>
                     <a class="home-button home-button-outline" th:href="@{/meals}">
-                        식사 조합 알아보기
+                        <th:block th:text="#{ui.index.10}">식사 조합 알아보기</th:block>
                         <span aria-hidden="true">→</span>
                     </a>
                 </div>
@@ -56,13 +56,13 @@
                 </form>
             </div>
 
-            <div class="home-hero-visual" aria-label="건강 샐러드 이미지">
+            <div class="home-hero-visual" aria-label="건강 샐러드 이미지" th:aria-label="#{ui.index.11}">
                 <span class="home-hero-orbit home-hero-orbit-one" aria-hidden="true"></span>
                 <span class="home-hero-orbit home-hero-orbit-two" aria-hidden="true"></span>
                 <img class="home-main-food"
                      th:src="@{/images/01_main_salad_bowl.png}"
                      src="/images/01_main_salad_bowl.png"
-                     alt="닭가슴살과 채소, 달걀이 담긴 건강 샐러드">
+                     alt="닭가슴살과 채소, 달걀이 담긴 건강 샐러드" th:alt="#{ui.index.12}">
                 <span class="home-float-icon home-float-heart" aria-hidden="true">♥</span>
                 <span class="home-float-icon home-float-scale" aria-hidden="true">⚖</span>
                 <span class="home-float-icon home-float-chart" aria-hidden="true">▥</span>
@@ -74,7 +74,7 @@
 	<div class="home-shell home-feature-grid">
 	
 	    <!--/* 1. 맞춤형 레시피 추천 */-->
-	    <a class="home-feature-card" th:href="@{/recipes}">
+	    <div class="home-feature-card">
 	
 	        <span class="home-feature-icon" aria-hidden="true">
 	            <svg viewBox="0 0 64 64" fill="none">
@@ -107,14 +107,14 @@
 	        <strong th:text="#{home.feature.recipeTitle}">맞춤형 레시피 추천</strong>
 	
 	        <span class="home-feature-description">
-	            내 영양에 맞는<br>
-	            레시피를 찾아보세요!
+	            <th:block th:text="#{ui.index.13}">내 영양에 맞는</th:block><br>
+	            <th:block th:text="#{ui.index.14}">레시피를 찾아보세요!</th:block>
 	        </span>
-	    </a>
+	    </div>
 	
 	
 	    <!--/* 2. 식사 조합 분석 */-->
-	    <a class="home-feature-card" href="#meal-combination">
+	    <div class="home-feature-card">
 	
 	        <span class="home-feature-icon" aria-hidden="true">
 	            <svg viewBox="0 0 64 64" fill="none">
@@ -151,17 +151,17 @@
 	            </svg>
 	        </span>
 	
-	        <strong>식사 조합 분석</strong>
+	        <strong th:text="#{ui.index.15}">식사 조합 분석</strong>
 	
 	        <span class="home-feature-description">
-	            균형 잡힌 한 끼를 위한<br>
-	            최적의 조합을 추천해요!
+	            <th:block th:text="#{ui.index.16}">균형 잡힌 한 끼를 위한</th:block><br>
+	            <th:block th:text="#{ui.index.17}">최적의 조합을 추천해요!</th:block>
 	        </span>
-	    </a>
+	    </div>
 	
 	
 	    <!--/* 3. 영양 정보 제공 */-->
-	    <a class="home-feature-card" th:href="@{/goals}">
+	    <div class="home-feature-card">
 	
 	        <span class="home-feature-icon" aria-hidden="true">
 	            <svg viewBox="0 0 64 64" fill="none">
@@ -190,17 +190,17 @@
 	            </svg>
 	        </span>
 	
-	        <strong>영양 정보 제공</strong>
+	        <strong th:text="#{ui.index.18}">영양 정보 제공</strong>
 	
 	        <span class="home-feature-description">
-	            칼로리와 영양 정보를<br>
-	            한눈에 확인하세요!
+	            <th:block th:text="#{ui.index.19}">칼로리와 영양 정보를</th:block><br>
+	            <th:block th:text="#{ui.index.20}">한눈에 확인하세요!</th:block>
 	        </span>
-	    </a>
+	    </div>
 	
 	
 	    <!--/* 4. 건강한 식습관 관리 */-->
-	    <a class="home-feature-card" th:href="@{/mypage}">
+	    <div class="home-feature-card">
 	
 	        <span class="home-feature-icon" aria-hidden="true">
 	            <svg viewBox="0 0 64 64">
@@ -218,13 +218,13 @@
 	            </svg>
 	        </span>
 	
-	        <strong>건강한 식습관 관리</strong>
+	        <strong th:text="#{ui.index.21}">건강한 식습관 관리</strong>
 	
 	        <span class="home-feature-description">
-	            더 나은 식습관으로<br>
-	            건강한 일상을 시작하세요!
+	            <th:block th:text="#{ui.index.22}">더 나은 식습관으로</th:block><br>
+	            <th:block th:text="#{ui.index.23}">건강한 일상을 시작하세요!</th:block>
 	        </span>
-	    </a>
+	    </div>
 	
 	</div>
 
@@ -236,7 +236,7 @@
             <div class="home-section-heading">
                 <span class="home-heading-line" aria-hidden="true"></span>
                 <span class="home-heading-leaf" aria-hidden="true">❧</span>
-                <h2 id="home-audience-title">이런 분들께 추천해요!</h2>
+                <h2 id="home-audience-title" th:text="#{ui.index.24}">이런 분들께 추천해요!</h2>
                 <span class="home-heading-line" aria-hidden="true"></span>
             </div>
 
@@ -244,28 +244,28 @@
                 <article class="home-audience-card">
                     <div class="home-audience-art">
                         <img th:src="@{/images/audience-balance.svg}" src="/images/audience-balance.svg"
-                             alt="체중계와 식물 일러스트" loading="lazy">
+                             alt="체중계와 식물 일러스트" th:alt="#{ui.index.25}" loading="lazy">
                     </div>
-                    <h3>균형 잡힌 식단이 필요한 분</h3>
-                    <p>건강한 식습관을 시작하고<br>싶은 분이라면!</p>
+                    <h3 th:text="#{ui.index.26}">균형 잡힌 식단이 필요한 분</h3>
+                    <p><th:block th:text="#{ui.index.27}">건강한 식습관을 시작하고</th:block><br><th:block th:text="#{ui.index.28}">싶은 분이라면!</th:block></p>
                 </article>
 
                 <article class="home-audience-card">
                     <div class="home-audience-art">
                         <img th:src="@{/images/audience-target.svg}" src="/images/audience-target.svg"
-                             alt="목표 과녁과 화살 일러스트" loading="lazy">
+                             alt="목표 과녁과 화살 일러스트" th:alt="#{ui.index.29}" loading="lazy">
                     </div>
-                    <h3>영양 목표에 맞춰 관리하고 싶은 분</h3>
-                    <p>다이어트, 근육 증가 등<br>목표가 있는 분을 위한 서비스!</p>
+                    <h3 th:text="#{ui.index.30}">영양 목표에 맞춰 관리하고 싶은 분</h3>
+                    <p><th:block th:text="#{ui.index.31}">다이어트, 근육 증가 등</th:block><br><th:block th:text="#{ui.index.32}">목표가 있는 분을 위한 서비스!</th:block></p>
                 </article>
 
                 <article class="home-audience-card">
                     <div class="home-audience-art">
                         <img th:src="@{/images/audience-clock.svg}" src="/images/audience-clock.svg"
-                             alt="시계와 샐러드 일러스트" loading="lazy">
+                             alt="시계와 샐러드 일러스트" th:alt="#{ui.index.33}" loading="lazy">
                     </div>
-                    <h3>간편하게 식사를 준비하고 싶은 분</h3>
-                    <p>바쁜 일상 속에서도<br>건강한 식단을 원하시는 분!</p>
+                    <h3 th:text="#{ui.index.34}">간편하게 식사를 준비하고 싶은 분</h3>
+                    <p><th:block th:text="#{ui.index.35}">바쁜 일상 속에서도</th:block><br><th:block th:text="#{ui.index.36}">건강한 식단을 원하시는 분!</th:block></p>
                 </article>
             </div>
         </div>
@@ -292,7 +292,7 @@
 	            </div>
 	
 	            <a class="home-more-link" th:href="@{/recipes/recommended}">
-				    더보기 <span aria-hidden="true">›</span>
+				    <th:block th:text="#{ui.index.37}">더보기</th:block> <span aria-hidden="true">›</span>
 				</a>
 	        </div>
 	
@@ -308,13 +308,13 @@
 	                    <img class="home-recipe-image"
 	                         th:if="${recipe.mainImage != null and !#strings.isEmpty(recipe.mainImage)}"
 	                         th:src="${recipe.mainImage}"
-	                         th:alt="${recipe.name}"
+	                         th:alt="${@tr.d(recipe.name)}"
 	                         loading="lazy">
 	
 	                    <div class="home-recipe-no-image"
 	                         th:unless="${recipe.mainImage != null and !#strings.isEmpty(recipe.mainImage)}">
 	                        <span aria-hidden="true">🥗</span>
-	                        <small>레시피 이미지</small>
+	                        <small th:text="#{ui.index.38}">레시피 이미지</small>
 	                    </div>
 	                </a>
 	
@@ -322,22 +322,22 @@
 	
 	                    <div class="home-recipe-tags">
 	                        <span th:if="${recipe.category != null}"
-	                              th:text="${recipe.category}">
+	                              th:text="${@tr.d(recipe.category)}">
 	                            한식
 	                        </span>
 	
 	                        <span th:if="${recipe.cookingMethod != null}"
-	                              th:text="${recipe.cookingMethod}">
+	                              th:text="${@tr.d(recipe.cookingMethod)}">
 	                            조리 방법
 	                        </span>
 	                    </div>
 	
-	                    <h3 th:text="${recipe.name}">
+	                    <h3 th:text="${@tr.d(recipe.name)}">
 	                        레시피 이름
 	                    </h3>
 	
 	                    <p class="home-recipe-reason"
-	                       th:text="${recipe.recommendationReason}">
+	                       th:text="${@tr.t(recipe.recommendationReason)}">
 	                        추천 이유
 	                    </p>
 	
@@ -348,19 +348,19 @@
 	                        </span>
 	
 	                        <span th:if="${recipe.protein != null}"
-	                              th:text="|단백질 ${#numbers.formatDecimal(recipe.protein, 1, 1)} g|">
+	                              th:text="|${@tr.d('단백질')} ${#numbers.formatDecimal(recipe.protein, 1, 1)} g|">
 	                            단백질 20 g
 	                        </span>
 	
 	                        <span th:if="${recipe.sodium != null}"
-	                              th:text="|나트륨 ${#numbers.formatDecimal(recipe.sodium, 1, 0)} mg|">
+	                              th:text="|${@tr.d('나트륨')} ${#numbers.formatDecimal(recipe.sodium, 1, 0)} mg|">
 	                            나트륨 300 mg
 	                        </span>
 	                    </div>
 	
 	                    <a class="home-recipe-link"
 	                       th:href="@{/recipes/{id}(id=${recipe.id})}">
-	                        레시피 보기 <span aria-hidden="true">›</span>
+	                        <th:block th:text="#{ui.index.39}">레시피 보기</th:block> <span aria-hidden="true">›</span>
 	                    </a>
 	
 	                </div>
@@ -374,12 +374,12 @@
 	            <span aria-hidden="true">🥗</span>
 	
 	            <div>
-	                <strong>추천할 수 있는 레시피가 없습니다.</strong>
-	                <p>레시피 목록에서 다양한 건강 레시피를 확인해 보세요.</p>
+	                <strong th:text="#{ui.index.40}">추천할 수 있는 레시피가 없습니다.</strong>
+	                <p th:text="#{ui.index.41}">레시피 목록에서 다양한 건강 레시피를 확인해 보세요.</p>
 	            </div>
 	
 	            <a class="home-button home-button-outline"
-	               th:href="@{/recipes}">
+	               th:href="@{/recipes}" th:text="#{ui.index.42}">
 	                전체 레시피 보기 →
 	            </a>
 	        </div>
@@ -394,18 +394,18 @@
             <div class="home-meal-visual">
                 <img th:src="@{/images/01_main_salad_bowl.png}"
                      src="/images/01_main_salad_bowl.png"
-                     alt="건강한 식사 조합 예시" loading="lazy">
+                     alt="건강한 식사 조합 예시" th:alt="#{ui.index.43}" loading="lazy">
             </div>
             <div class="home-meal-copy">
-                <h2 id="home-meal-title"><span aria-hidden="true">❧</span> 내 건강 목표에 맞는 식사 조합</h2>
-                <p class="home-meal-subtitle">목표와 상황에 맞는 최적의 식사 조합을 찾아보세요!</p>
+                <h2 id="home-meal-title"><span aria-hidden="true">❧</span> <th:block th:text="#{ui.index.44}">내 건강 목표에 맞는 식사 조합</th:block></h2>
+                <p class="home-meal-subtitle" th:text="#{ui.index.45}">목표와 상황에 맞는 최적의 식사 조합을 찾아보세요!</p>
                 <ol class="home-meal-steps">
-                    <li><span class="home-step-number">1</span><span class="home-step-icon" aria-hidden="true">▣</span><strong>상황과 목표 선택</strong></li>
-                    <li><span class="home-step-number">2</span><span class="home-step-icon" aria-hidden="true">▥</span><strong>공공 식품 데이터 기반 영양 계산</strong></li>
-                    <li><span class="home-step-number">3</span><span class="home-step-icon" aria-hidden="true">♨</span><strong>맞춤 식사 조합 확인</strong></li>
+                    <li><span class="home-step-number">1</span><span class="home-step-icon" aria-hidden="true">▣</span><strong th:text="#{ui.index.46}">상황과 목표 선택</strong></li>
+                    <li><span class="home-step-number">2</span><span class="home-step-icon" aria-hidden="true">▥</span><strong th:text="#{ui.index.47}">공공 식품 데이터 기반 영양 계산</strong></li>
+                    <li><span class="home-step-number">3</span><span class="home-step-icon" aria-hidden="true">♨</span><strong th:text="#{ui.index.48}">맞춤 식사 조합 확인</strong></li>
                 </ol>
                 <a class="home-button home-button-primary home-meal-button" th:href="@{/meals}">
-                    식사 조합 시작하기 <span aria-hidden="true">→</span>
+                    <th:block th:text="#{ui.index.49}">식사 조합 시작하기</th:block> <span aria-hidden="true">→</span>
                 </a>
             </div>
         </div>
@@ -430,7 +430,7 @@
 	                      stroke-linecap="round"/>
 	            </svg>
 	
-	            <h2>HealthMeal 이용 방법</h2>
+	            <h2 th:text="#{ui.index.50}">HealthMeal 이용 방법</h2>
 	
 	            <span class="home-how-heading-line"></span>
 	        </div>
@@ -458,8 +458,8 @@
 	                <div class="home-how-copy">
 	                    <h3 th:text="#{mypage.profile.enter}">프로필 입력</h3>
 	                    <p>
-	                        간단한 정보를 입력하고<br>
-	                        내 건강 상태를 알려주세요.
+	                        <th:block th:text="#{ui.index.51}">간단한 정보를 입력하고</th:block><br>
+	                        <th:block th:text="#{ui.index.52}">내 건강 상태를 알려주세요.</th:block>
 	                    </p>
 	                </div>
 	            </article>
@@ -498,10 +498,10 @@
 	                </span>
 	
 	                <div class="home-how-copy">
-	                    <h3>영양 목표 설정</h3>
+	                    <h3 th:text="#{ui.index.53}">영양 목표 설정</h3>
 	                    <p>
-	                        원하는 목표를 설정하고<br>
-	                        맞춤형 식단을 받아보세요.
+	                        <th:block th:text="#{ui.index.54}">원하는 목표를 설정하고</th:block><br>
+	                        <th:block th:text="#{ui.index.55}">맞춤형 식단을 받아보세요.</th:block>
 	                    </p>
 	                </div>
 	            </article>
@@ -541,10 +541,10 @@
 	                </span>
 	
 	                <div class="home-how-copy">
-	                    <h3>맞춤 레시피 확인</h3>
+	                    <h3 th:text="#{ui.index.56}">맞춤 레시피 확인</h3>
 	                    <p>
-	                        AI가 추천하는 레시피로<br>
-	                        건강한 식단을 시작하세요.
+	                        <th:block th:text="#{ui.index.57}">AI가 추천하는 레시피로</th:block><br>
+	                        <th:block th:text="#{ui.index.58}">건강한 식단을 시작하세요.</th:block>
 	                    </p>
 	                </div>
 	            </article>
@@ -558,15 +558,15 @@
         <div class="home-bottom-cta-inner">
             <span class="home-cta-leaf" aria-hidden="true">❧</span>
             <div class="home-cta-copy">
-                <h2>오늘부터 건강한 식습관을 시작해보세요</h2>
+                <h2 th:text="#{ui.index.59}">오늘부터 건강한 식습관을 시작해보세요</h2>
                 <a class="home-button home-button-primary" th:href="@{/signup}">
-                    지금 시작하기 <span aria-hidden="true">→</span>
+                    <th:block th:text="#{ui.index.60}">지금 시작하기</th:block> <span aria-hidden="true">→</span>
                 </a>
             </div>
             <img class="home-cta-vegetables"
                  th:src="@{/images/02_vegetable_bowl.png}"
                  src="/images/02_vegetable_bowl.png"
-                 alt="신선한 채소와 과일" loading="lazy">
+                 alt="신선한 채소와 과일" th:alt="#{ui.index.61}" loading="lazy">
         </div>
     </section>
 
@@ -577,14 +577,14 @@
     <div class="home-footer-inner">
         <div class="home-footer-brand">
             <a th:href="@{/}" href="/" class="home-footer-logo">🌿 HealthMeal</a>
-            <p>공공 식품 데이터를 기반으로<br>당신의 건강을 위한 맞춤형 식단을 제공합니다.</p>
+            <p><th:block th:text="#{ui.index.7}">공공 식품 데이터를 기반으로</th:block><br><th:block th:text="#{ui.index.62}">당신의 건강을 위한 맞춤형 식단을 제공합니다.</th:block></p>
         </div>
-        <nav class="home-footer-links" aria-label="하단 메뉴">
-            <a th:href="@{/recipes}">레시피</a>
-            <a th:href="@{/meals}">식사 조합</a>
-            <a th:href="@{/terms}">이용약관</a>
-            <a th:href="@{/privacy}">개인정보처리방침</a>
-            <a th:href="@{/support}">고객센터</a>
+        <nav class="home-footer-links" aria-label="하단 메뉴" th:aria-label="#{ui.index.63}">
+            <a th:href="@{/recipes}" th:text="#{nav.recipes}">레시피</a>
+            <a th:href="@{/meals}" th:text="#{nav.meals}">식사 조합</a>
+            <a th:href="@{/terms}" th:text="#{ui.index.64}">이용약관</a>
+            <a th:href="@{/privacy}" th:text="#{ui.index.65}">개인정보처리방침</a>
+            <a th:href="@{/support}" th:text="#{ui.index.66}">고객센터</a>
         </nav>
     </div>
     <div class="home-footer-bottom">© 2026 HealthMeal. All rights reserved.</div>

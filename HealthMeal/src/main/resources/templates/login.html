@@ -8,8 +8,8 @@
 
     <title th:text="|#{login.title} - HealthMeal|">로그인 - HealthMeal</title>
 
-    <link rel="stylesheet" href="/css/style.css">
-	<link rel="stylesheet" href="/css/login.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+	<link rel="stylesheet" th:href="@{/css/login.css}">
 </head>
 
 <body>
@@ -108,7 +108,7 @@
                         class="auth-art-svg auth-login-art"
                         th:src="@{/images/01_login_salad_hero.png}"
                         src="/images/01_login_salad_hero.png"
-                        alt="신선한 채소와 닭가슴살이 담긴 건강 샐러드">
+                        alt="신선한 채소와 닭가슴살이 담긴 건강 샐러드" th:alt="#{ui.login.1}">
 
                 </section>
 

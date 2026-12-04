@@ -4,16 +4,16 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title th:text="(${recipeId == null} ? #{myrecipe.new} : #{myrecipe.edit}) + ' - HealthMeal'">새 레시피 - HealthMeal</title>
-	<link rel="stylesheet" href="/css/style.css">
+	<link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
 <main class="narrow">
-	<p><a href="/mypage" th:text="#{goals.back}">← 마이페이지</a></p>
+	<p><a th:href="@{/mypage}" th:text="#{goals.back}">← 마이페이지</a></p>
 	<h1 th:text="${recipeId == null} ? #{myrecipe.new.title} : #{myrecipe.edit}">새 레시피 등록</h1>
 	<p class="muted" th:text="#{myrecipe.intro}">안내</p>
 
-	<form th:action="${recipeId == null ? '/myrecipes' : '/myrecipes/' + recipeId}" th:object="${form}" method="post" novalidate>
+	<form th:action="${recipeId == null} ? @{/myrecipes} : @{/myrecipes/{id}(id=${recipeId})}" th:object="${form}" method="post" novalidate>
 		<label><span th:text="#{myrecipe.name}">레시피 이름</span> <input type="text" th:field="*{name}" maxlength="100"></label>
 		<p class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
 

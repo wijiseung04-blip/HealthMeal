@@ -217,8 +217,9 @@ public class HomeRecipeRecommendationService {
                 totalWeight += weight;
 
                 if (i == 0) {
+                    // 영어 화면 번역(sentences_en.txt)과 맞도록 "나트륨 520.0 mg 수준으로 …" (값과 단위 사이 띄움)
                     reason = goal.nutrient() + " "
-                            + format(value) + goal.unit()
+                            + format(value) + " " + goal.unit()
                             + " 수준으로 목표를 고려했습니다.";
                 }
             }

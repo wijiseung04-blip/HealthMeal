@@ -8,6 +8,9 @@
 (function (root) {
 	'use strict';
 
+	// 앱 주소(컨텍스트 경로 포함): 이 스크립트 주소 …/HealthMeal/js/nutrition-game.js 에서 /js/… 를 뗀다
+	var BASE = (typeof document !== 'undefined' && document.currentScript) ? document.currentScript.src.replace(/\/js\/[^\/]*$/, '') : '';
+
 	// ───────────────────────── 1. 규칙 (DOM 없음) ─────────────────────────
 
 	var QUESTIONS = 15;
@@ -259,7 +262,7 @@
 
 	function loadDeck(nutrient) {
 		if (state.deck && state.deck.nutrient === nutrient) return Promise.resolve(state.deck);
-		return fetch('/api/game/foods?nutrient=' + encodeURIComponent(nutrient), { headers: { 'Accept': 'application/json' } })
+		return fetch(BASE + '/api/game/foods?nutrient=' + encodeURIComponent(nutrient), { headers: { 'Accept': 'application/json' } })
 			.then(function (res) {
 				if (!res.ok) throw new Error('HTTP ' + res.status);
 				return res.json();
@@ -413,7 +416,7 @@
 		$('[data-role="finalBest"]').textContent = fmt('best', num(records.best(state.nutrient, state.level)));
 		var toMeals = $('[data-role="toMeals"]');
 		if (toMeals && !EMBEDDED) {
-			toMeals.href = '/meals?goal=' + encodeURIComponent(state.deck.goal);
+			toMeals.href = BASE + '/meals?goal=' + encodeURIComponent(state.deck.goal);
 			toMeals.textContent = fmt('toMeals', TEXT['n.' + state.nutrient]);
 		}
 

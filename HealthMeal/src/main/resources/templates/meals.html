@@ -4,7 +4,7 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title th:text="|#{meals.title} - HealthMeal|">식사 조합 추천 - HealthMeal</title>
-	<link rel="stylesheet" href="/css/style.css">
+	<link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
@@ -27,7 +27,7 @@
 
     <div class="meals-hero-image">
         <img th:src="@{/images/01_main_salad_bowl.png}"
-             alt="건강한 식사 조합">
+             alt="건강한 식사 조합" th:alt="#{ui.meals.1}">
     </div>
 </section>
 
@@ -42,7 +42,7 @@
     <p class="notice tip" th:if="${defaults.personalized()}">
         <span class="guidance-icon">💡</span>
 
-        <a href="/mypage/goals" th:text="#{meals.myGoals}">
+        <a th:href="@{/mypage/goals}" th:text="#{meals.myGoals}">
             내 영양 목표
         </a>
 
@@ -64,7 +64,7 @@
     </p>
 </div>
 
-	<form method="get" action="/meals" class="meal-filter">
+	<form method="get" th:action="@{/meals}" class="meal-filter">
 		<fieldset class="row">
 			<legend th:text="#{meals.situation}">상황</legend>
 			<label th:each="s : ${situations}">
@@ -187,7 +187,7 @@
 				<input type="hidden" name="items" th:each="f : ${c.items}" th:value="${f.id}">
 				<button type="submit" th:text="#{meals.save}">내 식사로 저장</button>
 			</form>
-			<a th:if="${loginId == null}" href="/login"><small th:text="#{meals.loginToSave}">로그인하면 조합을 저장할 수 있습니다</small></a>
+			<a th:if="${loginId == null}" th:href="@{/login}"><small th:text="#{meals.loginToSave}">로그인하면 조합을 저장할 수 있습니다</small></a>
 		</article>
 	</div>
 
@@ -201,7 +201,7 @@
 	<div id="save-toast" class="save-toast" role="status" aria-live="polite" hidden></div>
 	<div id="save-i18n" hidden
 		 th:data-saving="#{meals.saving}" th:data-saved-btn="#{meals.savedBtn}" th:data-done="#{meals.saveDone}"
-		 th:data-fail="#{meals.saveFail}" th:data-view="#{meals.viewSaved}"></div>
+		 th:data-fail="#{meals.saveFail}" th:data-view="#{meals.viewSaved}" th:data-view-url="@{/mypage}"></div>
 </main>
 <script>
 (function () {
@@ -215,7 +215,7 @@
 		toast.textContent = text;
 		if (withLink) {
 			var a = document.createElement('a');
-			a.href = '/mypage#saved-meals-section';
+			a.href = i18n.dataset.viewUrl + '#saved-meals-section';
 			a.textContent = i18n.dataset.view;
 			toast.appendChild(a);
 		}

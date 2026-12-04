@@ -1,11 +1,15 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title th:text="|#{recipes.title} - HealthMeal|">레시피 - HealthMeal</title>
-	<link rel="stylesheet" href="/css/style.css">
-	<link rel="stylesheet" href="/css/recipe-list.css">
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+	<link rel="stylesheet" th:href="@{/css/recipe-list.css}">
+	<!--/* 별을 누르면 favorite.js가 즐겨찾기 REST API(PUT/DELETE)를 부른다. CSRF 토큰은 헤더로 */-->
+	<meta name="_csrf" th:content="${_csrf?.token}">
+	<meta name="_csrf_header" th:content="${_csrf?.headerName}">
+	<script th:src="@{/js/favorite.js}" defer></script>
 </head>
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
@@ -18,7 +22,7 @@
 	</section>
 
 	<div class="rl-inner">
-		<form action="/recipes" method="get" class="rl-search">
+		<form th:action="@{/recipes}" method="get" class="rl-search">
 			<input type="hidden" name="goal" th:if="${goal != null}" th:value="${goal.name()}">
 			<label class="rl-field">
 				<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
@@ -49,10 +53,18 @@
 						<span class="rl-meta" th:text="|${@tr.d(r.category) ?: ''} · ${@tr.d(r.cookingMethod) ?: ''}|">반찬 · 볶기</span>
 					</div>
 				</a>
-				<!-- 모양만 있는 버튼: 즐겨찾기 저장 로직은 아직 연결하지 않음 -->
-				<button type="button" class="rl-heart" aria-label="즐겨찾기">
-					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.9-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6.1-8 11-8 11Z"/></svg>
-				</button>
+				<!--/* 즐겨찾기 별: 회원은 폼(POST /recipes/{id}/favorite) + favorite.js(REST), 비회원은 로그인으로 */-->
+				<form sec:authorize="isAuthenticated()" class="rl-fav" method="post" th:action="@{/recipes/{id}/favorite(id=${r.id})}"
+					  th:with="on=${favoriteIds.contains(r.id)}">
+					<button type="submit" class="rl-star" th:classappend="${on} ? 'on'" th:data-recipe-id="${r.id}"
+							th:aria-pressed="${on}" th:title="${on} ? #{favorite.remove} : #{favorite.add}" th:aria-label="${on} ? #{favorite.remove} : #{favorite.add}"
+							th:data-label-add="#{favorite.add}" th:data-label-remove="#{favorite.remove}">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>
+					</button>
+				</form>
+				<a sec:authorize="isAnonymous()" class="rl-star" th:href="@{/login}" th:title="#{favorite.login}" th:aria-label="#{favorite.login}">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>
+				</a>
 			</li>
 		</ul>
 

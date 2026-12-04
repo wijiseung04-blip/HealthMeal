@@ -660,6 +660,54 @@ class RecipePipelineIntegrationTest {
 	}
 
 	@Test
+	void 레시피_목록_카드의_별이_즐겨찾기를_보여_주고_바꾼다() throws Exception {
+		var csrf = org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf();
+		String member = newMember();
+		var asMember = org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user(member);
+		Long id = recipeId("720");
+		String name = jdbc.queryForObject("SELECT name FROM recipes WHERE id = ?", String.class, id);
+		String star = "data-recipe-id=\"" + id + "\"";
+
+		// 비회원: 별은 로그인 링크 (하트 모양 버튼은 없다)
+		mvc.perform(get("/recipes").param("q", name))
+				.andExpect(content().string(containsString("class=\"rl-star\" href=\"/login\"")))
+				.andExpect(content().string(org.hamcrest.Matchers.not(containsString("rl-heart"))));
+		// 회원: 아직 즐겨찾기 아님 → 빈 별
+		mvc.perform(get("/recipes").param("q", name).with(asMember))
+				.andExpect(content().string(containsString(star)))
+				.andExpect(content().string(containsString("aria-pressed=\"false\"")));
+		// REST로 추가(별을 누르면 favorite.js가 부르는 API) → 목록에서 채워진 별, 마이페이지에 보인다
+		mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/api/favorites/" + id).with(csrf).with(asMember))
+				.andExpect(status().isOk());
+		mvc.perform(get("/recipes").param("q", name).with(asMember))
+				.andExpect(content().string(containsString("class=\"rl-star on\"")))
+				.andExpect(content().string(containsString("aria-pressed=\"true\"")));
+		mvc.perform(get("/mypage").with(asMember)).andExpect(content().string(containsString(name)));
+		// 다시 누르면(DELETE) 빈 별
+		mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/favorites/" + id).with(csrf).with(asMember))
+				.andExpect(status().isOk());
+		mvc.perform(get("/recipes").param("q", name).with(asMember))
+				.andExpect(content().string(org.hamcrest.Matchers.not(containsString("rl-star on"))));
+	}
+
+	@Test
+	void 기본_주소_HealthMeal_아래에서_모든_링크와_자원이_같은_경로를_쓴다() throws Exception {
+		// server.servlet.context-path=/HealthMeal: 템플릿의 @{…}가 앞에 /HealthMeal을 붙여야 한다
+		Long id = recipeId("720");
+		var asMember = org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user(newMember());
+		for (String path : List.of("/", "/recipes", "/recipes/" + id, "/recipes/recommended", "/meals", "/game", "/login", "/signup",
+				"/terms", "/privacy", "/support", "/mypage", "/mypage/profile", "/mypage/goals", "/myrecipes/new")) {
+			String html = mvc.perform(get("/HealthMeal" + path).contextPath("/HealthMeal").with(asMember))
+					.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+			// href·src·action이 "/"로 시작하면 반드시 /HealthMeal/ 로 시작 (외부 주소 //… 와 # 는 제외)
+			var m = java.util.regex.Pattern.compile("\\s(href|src|action)=\"(/[^/\"][^\"]*|/)\"").matcher(html);
+			while (m.find()) {
+				org.assertj.core.api.Assertions.assertThat(m.group(2)).as(path + " 의 " + m.group(1)).startsWith("/HealthMeal");
+			}
+		}
+	}
+
+	@Test
 	void 즐겨찾기_REST_API는_PUT으로_추가하고_DELETE로_뺀다() throws Exception {
 		var csrf = org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf();
 		var asMember = org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user(newMember());

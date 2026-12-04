@@ -4,9 +4,9 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title th:text="|#{${mode + '.title'}} - HealthMeal|">AI 판독 중 - HealthMeal</title>
-	<link rel="stylesheet" href="/css/style.css">
-	<link rel="stylesheet" href="/css/game.css">
-	<script src="/js/nutrition-game.js" defer></script>
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+	<link rel="stylesheet" th:href="@{/css/game.css}">
+	<script th:src="@{/js/nutrition-game.js}" defer></script>
 </head>
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
@@ -18,7 +18,7 @@
 
 	<!-- 읽기 진행 상황 (게임 창 아래) -->
 	<div class="ai-wait-box ai-wait-page ai-progress" id="ai-progress" role="status" aria-live="polite"
-		 th:data-status-url="${statusUrl}" th:data-form-url="${formUrl}">
+		 th:data-status-url="@{${statusUrl}}" th:data-form-url="@{${formUrl}}">
 		<div class="spinner" aria-hidden="true" id="ai-spinner"></div>
 		<p><strong id="ai-title" th:text="#{${mode + '.reading'}}">AI가 결과표를 읽고 있습니다</strong></p>
 		<p class="muted small" id="ai-hint" th:text="#{${mode + '.hint'}}">안내</p>
@@ -65,7 +65,7 @@
 					.then(function (r) { return r.json(); })
 					.then(function (s) {
 						if (s.state === 'DONE' || s.state === 'FAILED') { time.textContent = elapsed(s.elapsedSeconds); finished(s.state); return; }
-						if (s.state === 'NONE') { location.replace('/mypage/health/new?fileId=' + fileId); return; }
+						if (s.state === 'NONE') { location.replace(/*[[@{/mypage/health/new}]]*/ '/mypage/health/new' + '?fileId=' + fileId); return; }
 						time.textContent = elapsed(s.elapsedSeconds);
 						if (s.elapsedSeconds >= 90) time.textContent += SLOW;
 						setTimeout(poll, 2000);
