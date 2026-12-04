@@ -11,7 +11,7 @@
 
 <main class="profile-page">
     <p>
-	    <a class="profile-back-link" th:href="@{/mypage}">
+	    <a class="profile-back-link" th:href="@{/mypage}" th:text="#{goals.back}">
 	        ← 마이페이지
 	    </a>
 	</p>
@@ -25,9 +25,9 @@
         <span class="profile-heading-leaf" aria-hidden="true">❧</span>
     </header>
     
-    <!-- 프로필 저장 완료 메시지 -->
+    <!--/* 프로필 저장 완료 메시지 */-->
 	<div class="profile-feedback" th:if="${message}">
-	    <p class="notice" th:text="${message}">
+	    <p class="notice" th:text="${@tr.t(message)}">
 	        프로필을 저장했습니다.
 	    </p>
 	</div>
@@ -90,7 +90,7 @@
                 <div class="profile-field-group profile-field-full">
                     <label for="excludedFoods" th:text="#{profile.excluded}">식사 조합에서 뺄 식품 (선택)</label>
                     <input id="excludedFoods" type="text" th:field="*{excludedFoods}" th:placeholder="#{profile.excluded.placeholder}">
-                    <p class="profile-field-help">선택 입력 항목입니다. 식사 조합 추천에서 제외하고 싶은 식품을 입력하세요.</p>
+                    <p class="profile-field-help" th:text="#{profile.excluded.help}">선택 입력 항목입니다. 식사 조합 추천에서 제외하고 싶은 식품을 입력하세요.</p>
                     <p class="profile-field-error" th:if="${#fields.hasErrors('excludedFoods')}" th:errors="*{excludedFoods}"></p>
                 </div>
             </div>

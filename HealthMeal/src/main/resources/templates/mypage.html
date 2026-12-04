@@ -13,7 +13,7 @@
 <main class="mypage-page">
     <div class="mypage-layout">
 
-        <!-- 왼쪽 마이페이지 메뉴 -->
+        <!--/* 왼쪽 마이페이지 메뉴 */-->
         <aside class="mypage-sidebar" aria-label="마이페이지 메뉴">
             <div class="mypage-user-mini">
                 <span class="mypage-mini-avatar" aria-hidden="true">♙</span>
@@ -31,7 +31,7 @@
             </nav>
         </aside>
 
-        <!-- 오른쪽 본문 -->
+        <!--/* 오른쪽 본문 */-->
         <div class="mypage-content">
 
             <header class="mypage-heading">
@@ -48,7 +48,7 @@
                 <p class="error mypage-alert" th:if="${uploadError}" th:text="${@tr.t(uploadError)}">오류</p>
             </div>
 
-            <!-- 프로필 요약 카드 -->
+            <!--/* 프로필 요약 카드 */-->
             <section id="profile-section" class="mypage-panel mypage-profile-panel">
                 <div class="mypage-avatar" aria-hidden="true">
                     <svg viewBox="0 0 64 64" width="58" height="58" fill="none">
@@ -91,7 +91,7 @@
                 </a>
             </section>
 
-            <!-- 영양 목표 카드 -->
+            <!--/* 영양 목표 카드 */-->
             <section id="goals-section" class="mypage-panel mypage-goal-panel">
                 <div class="mypage-panel-icon goal-icon" aria-hidden="true">◎</div>
                 <div class="mypage-panel-copy">
@@ -115,7 +115,7 @@
                 <a class="mypage-text-link" href="/mypage/goals" th:href="@{/mypage/goals}" th:text="#{mypage.goals.link}">목표 보기·수정 ›</a>
             </section>
 
-            <!-- 즐겨찾기 레시피 -->
+            <!--/* 즐겨찾기 레시피 */-->
             <section id="favorites-section" class="mypage-panel mypage-list-panel">
                 <div class="mypage-section-title-row">
                     <h2><span class="section-symbol favorite-symbol" aria-hidden="true">★</span><span th:text="#{mypage.favorites}">즐겨찾기 레시피</span></h2>
@@ -147,7 +147,7 @@
                 </div>
             </section>
 
-            <!-- 내 레시피 -->
+            <!--/* 내 레시피 */-->
             <section id="my-recipes-section" class="mypage-panel mypage-table-panel">
                 <div class="mypage-section-title-row">
                     <h2><span class="section-symbol" aria-hidden="true">✎</span><span th:text="#{mypage.myRecipes}">내 레시피</span> <small class="muted" th:text="#{mypage.onlyMe}">나만 볼 수 있음</small></h2>
@@ -174,7 +174,7 @@
                 </div>
             </section>
 
-            <!-- 저장한 식사 조합: 펼쳐서 구성과 관리 기능 확인 -->
+            <!--/* 저장한 식사 조합: 펼쳐서 구성과 관리 기능 확인 */-->
             <section id="saved-meals-section" class="mypage-panel mypage-table-panel">
                 <div class="mypage-section-title-row">
                     <h2><span class="section-symbol" aria-hidden="true">▦</span><span th:text="#{mypage.meals}">저장한 식사 조합</span></h2>
@@ -217,7 +217,7 @@
                 </ul>
             </section>
 
-            <!-- 저장한 맞춤 레시피 -->
+            <!--/* 저장한 맞춤 레시피 */-->
             <section id="saved-recipes-section" class="mypage-panel mypage-table-panel">
                 <div class="mypage-section-title-row">
                     <h2><span class="section-symbol" aria-hidden="true">♡</span><span th:text="#{mypage.saved}">저장한 맞춤 레시피</span></h2>
@@ -255,7 +255,7 @@
                 </div>
             </section>
 
-            <!-- 건강검진 결과 업로드 및 파일 목록 -->
+            <!--/* 건강검진 결과 업로드 및 파일 목록 */-->
             <section id="checkups-section" class="mypage-panel mypage-table-panel">
                 <div class="mypage-section-title-row">
                     <h2><span class="section-symbol" aria-hidden="true">▣</span><span th:text="#{mypage.checkups}">건강검진 결과</span></h2>
@@ -285,7 +285,7 @@
                 </div>
             </section>
 
-            <!-- 확인한 검진 수치 -->
+            <!--/* 확인한 검진 수치 */-->
             <section id="values-section" class="mypage-panel mypage-table-panel">
                 <div class="mypage-section-title-row">
                     <h2><span class="section-symbol" aria-hidden="true">⌁</span><span th:text="#{mypage.values}">확인한 검진 수치</span></h2>

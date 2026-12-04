@@ -11,7 +11,7 @@
 
 <main class="goals-page" th:with="ref=${personal.reference}, p=${personal.profile}">
     <p>
-	    <a class="goals-back-link" th:href="@{/mypage}">
+	    <a class="goals-back-link" th:href="@{/mypage}" th:text="#{goals.back}">
 	        ← 마이페이지
 	    </a>
 	</p>
@@ -31,7 +31,7 @@
         <p class="error goals-alert goals-alert-error" th:if="${error}" th:text="${@tr.t(error)}">오류</p>
     </div>
 
-    <!-- 하루 기준 -->
+    <!--/* 하루 기준 */-->
     <section class="goals-panel goals-daily-panel">
         <div class="goals-section-heading">
             <div>
@@ -98,7 +98,7 @@
         </div>
     </section>
 
-    <!-- 내 목표 -->
+    <!--/* 내 목표 */-->
     <section class="goals-panel goals-mine-panel">
         <div class="goals-section-heading">
             <div>
@@ -154,7 +154,7 @@
         </div>
     </section>
 
-    <!-- 목표 추가·수정 -->
+    <!--/* 목표 추가·수정 */-->
     <section class="goals-panel goals-edit-panel">
         <div class="goals-section-heading">
             <div>

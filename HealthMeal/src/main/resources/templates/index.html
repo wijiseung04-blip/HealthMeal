@@ -10,12 +10,12 @@
 </head>
 <body>
 
-<!-- 기존 공통 Navbar fragment 유지 -->
+<!--/* 기존 공통 Navbar fragment 유지 */-->
 <div th:replace="~{fragments/header :: header}"></div>
 
 <main class="home-page">
 
-    <!-- 1. 메인 Hero -->
+    <!--/* 1. 메인 Hero */-->
     <section class="home-hero" aria-labelledby="home-hero-title">
         <div class="home-shell home-hero-inner">
             <div class="home-hero-copy">
@@ -46,13 +46,13 @@
                     </a>
                 </div>
 
-                <!-- 기존 레시피 검색 기능은 유지 -->
+                <!--/* 기존 레시피 검색 기능은 유지 */-->
                 <form class="home-quick-search" th:action="@{/recipes}" action="/recipes" method="get">
-                    <label class="sr-only" for="home-recipe-query">레시피 검색</label>
+                    <label class="sr-only" for="home-recipe-query" th:text="#{home.search.label}">레시피 검색</label>
                     <input id="home-recipe-query" type="search" name="q"
                            placeholder="레시피 이름으로 검색해보세요"
                            th:placeholder="#{home.search.placeholder}">
-                    <button type="submit" aria-label="레시피 검색">검색</button>
+                    <button type="submit" th:aria-label="#{home.search.label}" th:text="#{home.search.button}">검색</button>
                 </form>
             </div>
 
@@ -70,15 +70,15 @@
         </div>
 
         
-	<!-- 메인 핵심 기능 4개 -->
+	<!--/* 메인 핵심 기능 4개 */-->
 	<div class="home-shell home-feature-grid">
 	
-	    <!-- 1. 맞춤형 레시피 추천 -->
+	    <!--/* 1. 맞춤형 레시피 추천 */-->
 	    <a class="home-feature-card" th:href="@{/recipes}">
 	
 	        <span class="home-feature-icon" aria-hidden="true">
 	            <svg viewBox="0 0 64 64" fill="none">
-	                <!-- 김이 올라오는 모습 -->
+	                <!--/* 김이 올라오는 모습 */-->
 	                <path d="M21 27C15 20 25 17 20 9"
 	                      stroke="#478653" stroke-width="3"
 	                      stroke-linecap="round"/>
@@ -89,7 +89,7 @@
 	                      stroke="#478653" stroke-width="3"
 	                      stroke-linecap="round"/>
 	
-	                <!-- 그릇 -->
+	                <!--/* 그릇 */-->
 	                <path d="M12 35H52C50 48 42 54 32 54
 	                         C22 54 14 48 12 35Z"
 	                      fill="#E9F2E5"
@@ -104,7 +104,7 @@
 	            </svg>
 	        </span>
 	
-	        <strong>맞춤형 레시피 추천</strong>
+	        <strong th:text="#{home.feature.recipeTitle}">맞춤형 레시피 추천</strong>
 	
 	        <span class="home-feature-description">
 	            내 영양에 맞는<br>
@@ -113,12 +113,12 @@
 	    </a>
 	
 	
-	    <!-- 2. 식사 조합 분석 -->
+	    <!--/* 2. 식사 조합 분석 */-->
 	    <a class="home-feature-card" href="#meal-combination">
 	
 	        <span class="home-feature-icon" aria-hidden="true">
 	            <svg viewBox="0 0 64 64" fill="none">
-	                <!-- 저울 중심 기둥 -->
+	                <!--/* 저울 중심 기둥 */-->
 	                <path d="M32 10V53"
 	                      stroke="#478653" stroke-width="3"
 	                      stroke-linecap="round"/>
@@ -126,14 +126,14 @@
 	                      stroke="#478653" stroke-width="3"
 	                      stroke-linecap="round"/>
 	
-	                <!-- 저울 상단 -->
+	                <!--/* 저울 상단 */-->
 	                <path d="M15 17H49"
 	                      stroke="#478653" stroke-width="3"
 	                      stroke-linecap="round"/>
 	                <path d="M32 8L36 13H28L32 8Z"
 	                      fill="#478653"/>
 	
-	                <!-- 왼쪽 접시 -->
+	                <!--/* 왼쪽 접시 */-->
 	                <path d="M16 18L7 40H25L16 18Z"
 	                      fill="#E7F1E3"
 	                      stroke="#478653" stroke-width="2.2"
@@ -141,7 +141,7 @@
 	                <path d="M7 40C9 48 23 48 25 40"
 	                      stroke="#478653" stroke-width="2.2"/>
 	
-	                <!-- 오른쪽 접시 -->
+	                <!--/* 오른쪽 접시 */-->
 	                <path d="M48 18L39 40H57L48 18Z"
 	                      fill="#E7F1E3"
 	                      stroke="#478653" stroke-width="2.2"
@@ -160,12 +160,12 @@
 	    </a>
 	
 	
-	    <!-- 3. 영양 정보 제공 -->
+	    <!--/* 3. 영양 정보 제공 */-->
 	    <a class="home-feature-card" th:href="@{/goals}">
 	
 	        <span class="home-feature-icon" aria-hidden="true">
 	            <svg viewBox="0 0 64 64" fill="none">
-	                <!-- 그래프 바 -->
+	                <!--/* 그래프 바 */-->
 	                <rect x="9" y="34" width="9" height="20"
 	                      rx="2" fill="#9BC49A"/>
 	                <rect x="27" y="22" width="9" height="32"
@@ -173,12 +173,12 @@
 	                <rect x="45" y="9" width="9" height="45"
 	                      rx="2" fill="#438653"/>
 	
-	                <!-- 그래프 밑선 -->
+	                <!--/* 그래프 밑선 */-->
 	                <path d="M6 56H58"
 	                      stroke="#478653" stroke-width="2.5"
 	                      stroke-linecap="round"/>
 	
-	                <!-- 상승 화살표 -->
+	                <!--/* 상승 화살표 */-->
 	                <path d="M10 25L27 15L40 18L54 5"
 	                      stroke="#478653" stroke-width="2.5"
 	                      stroke-linecap="round"
@@ -199,7 +199,7 @@
 	    </a>
 	
 	
-	    <!-- 4. 건강한 식습관 관리 -->
+	    <!--/* 4. 건강한 식습관 관리 */-->
 	    <a class="home-feature-card" th:href="@{/mypage}">
 	
 	        <span class="home-feature-icon" aria-hidden="true">
@@ -230,7 +230,7 @@
 
     </section>
 
-    <!-- 2. 추천 대상 -->
+    <!--/* 2. 추천 대상 */-->
     <section class="home-section home-audience-section" aria-labelledby="home-audience-title">
         <div class="home-shell">
             <div class="home-section-heading">
@@ -272,7 +272,7 @@
     </section>
 
     
-	<!-- 3. 오늘의 추천 레시피 -->
+	<!--/* 3. 오늘의 추천 레시피 */-->
 	<section class="home-section home-recommend-section">
 	    <div class="home-shell">
 	
@@ -280,13 +280,13 @@
 	            <div>
 	                <h2>
 	                    <span aria-hidden="true">❧</span>
-	                    <span th:text="${recommendationTitle}">
+	                    <span th:text="${@tr.t(recommendationTitle)}">
 	                        오늘의 추천 레시피
 	                    </span>
 	                </h2>
 	
 	                <p class="home-recommend-description"
-	                   th:text="${recommendationDescription}">
+	                   th:text="${@tr.t(recommendationDescription)}">
 	                    영양 목표를 고려한 추천 레시피입니다.
 	                </p>
 	            </div>
@@ -388,7 +388,7 @@
 	</section>
 
 
-    <!-- 4. 식사 조합 소개 -->
+    <!--/* 4. 식사 조합 소개 */-->
     <section class="home-meal-section" id="meal-combination" aria-labelledby="home-meal-title">
         <div class="home-meal-inner">
             <div class="home-meal-visual">
@@ -411,11 +411,11 @@
         </div>
     </section>
 
-    <!-- 5. 서비스 이용 방법 -->
+    <!--/* 5. 서비스 이용 방법 */-->
 	<section class="home-section home-how-section">
 	    <div class="home-shell">
 	
-	        <!-- 섹션 제목 -->
+	        <!--/* 섹션 제목 */-->
 	        <div class="home-how-heading">
 	            <span class="home-how-heading-line"></span>
 	
@@ -435,10 +435,10 @@
 	            <span class="home-how-heading-line"></span>
 	        </div>
 	
-	        <!-- 이용 방법 카드 -->
+	        <!--/* 이용 방법 카드 */-->
 	        <div class="home-how-grid">
 	
-	            <!-- 1. 프로필 입력 -->
+	            <!--/* 1. 프로필 입력 */-->
 	            <article class="home-how-card">
 	                <span class="home-how-number">1</span>
 	
@@ -456,7 +456,7 @@
 	                </span>
 	
 	                <div class="home-how-copy">
-	                    <h3>프로필 입력</h3>
+	                    <h3 th:text="#{mypage.profile.enter}">프로필 입력</h3>
 	                    <p>
 	                        간단한 정보를 입력하고<br>
 	                        내 건강 상태를 알려주세요.
@@ -464,7 +464,7 @@
 	                </div>
 	            </article>
 	
-	            <!-- 카드 사이 화살표 -->
+	            <!--/* 카드 사이 화살표 */-->
 	            <span class="home-how-arrow" aria-hidden="true">
 	                <svg viewBox="0 0 24 24" fill="none">
 	                    <path d="M8 4L16 12L8 20"
@@ -475,7 +475,7 @@
 	                </svg>
 	            </span>
 	
-	            <!-- 2. 영양 목표 설정 -->
+	            <!--/* 2. 영양 목표 설정 */-->
 	            <article class="home-how-card">
 	                <span class="home-how-number">2</span>
 	
@@ -506,7 +506,7 @@
 	                </div>
 	            </article>
 	
-	            <!-- 카드 사이 화살표 -->
+	            <!--/* 카드 사이 화살표 */-->
 	            <span class="home-how-arrow" aria-hidden="true">
 	                <svg viewBox="0 0 24 24" fill="none">
 	                    <path d="M8 4L16 12L8 20"
@@ -517,20 +517,20 @@
 	                </svg>
 	            </span>
 	
-	            <!-- 3. 맞춤 레시피 확인 -->
+	            <!--/* 3. 맞춤 레시피 확인 */-->
 	            <article class="home-how-card">
 	                <span class="home-how-number">3</span>
 	
 	                <span class="home-how-icon" aria-hidden="true">
 	                    <svg viewBox="0 0 64 64" fill="none">
-	                        <!-- 포크 -->
+	                        <!--/* 포크 */-->
 	                        <path d="M15 7V22M22 7V22M29 7V22
 	                                 M15 22C15 29 29 29 29 22
 	                                 M22 29V56"
 	                              stroke="#438653" stroke-width="4"
 	                              stroke-linecap="round"
 	                              stroke-linejoin="round"/>
-	                        <!-- 숟가락 -->
+	                        <!--/* 숟가락 */-->
 	                        <path d="M42 7C35 17 35 28 42 31
 	                                 C49 28 49 17 42 7Z"
 	                              fill="#438653"/>
@@ -553,7 +553,7 @@
 	    </div>
 	</section>
 
-    <!-- 6. 하단 시작하기 배너 -->
+    <!--/* 6. 하단 시작하기 배너 */-->
     <section class="home-bottom-cta">
         <div class="home-bottom-cta-inner">
             <span class="home-cta-leaf" aria-hidden="true">❧</span>
@@ -572,7 +572,7 @@
 
 </main>
 
-<!-- Footer -->
+<!--/* Footer */-->
 <footer class="home-footer">
     <div class="home-footer-inner">
         <div class="home-footer-brand">

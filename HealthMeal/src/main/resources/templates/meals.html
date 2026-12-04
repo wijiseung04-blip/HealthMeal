@@ -9,7 +9,7 @@
 <body>
 <div th:replace="~{fragments/header :: header}"></div>
 <main class="meals-page" th:with="t=${plan.target}">
-<!-- 식사 조합 페이지 상단 소개 -->
+<!--/* 식사 조합 페이지 상단 소개 */-->
 <section class="meals-hero">
     <div class="meals-hero-copy">
         <p class="meals-kicker">HEALTHMEAL RECOMMENDATION</p>
@@ -37,7 +37,7 @@
     외식 안내
 </p>
 
-<!-- 개인 영양 목표 안내 -->
+<!--/* 개인 영양 목표 안내 */-->
 <div class="meals-guidance">
     <p class="notice tip" th:if="${defaults.personalized()}">
         <span class="guidance-icon">💡</span>
@@ -121,10 +121,10 @@
 	     th:if="${plan.candidateCount > 0}">
 	    <div>
 	        <span class="meals-result-leaf">🌿</span>
-	        <strong>맞춤 식사 조합 추천 결과</strong>
+	        <strong th:text="#{meals.resultTitle}">맞춤 식사 조합 추천 결과</strong>
 	    </div>
 	    <span class="meals-result-count"
-	          th:text="|추천 조합 ${plan.combos.size()}개|">
+	          th:text="#{meals.resultCount(${plan.combos.size()})}">
 	        추천 조합 3개
 	    </span>
 	</div>
@@ -197,7 +197,7 @@
 	</p>
 	<p class="muted"><small th:text="#{meals.source}">출처</small></p>
 
-	<!-- 저장 결과 알림(JS가 채움) -->
+	<!--/* 저장 결과 알림(JS가 채움) */-->
 	<div id="save-toast" class="save-toast" role="status" aria-live="polite" hidden></div>
 	<div id="save-i18n" hidden
 		 th:data-saving="#{meals.saving}" th:data-saved-btn="#{meals.savedBtn}" th:data-done="#{meals.saveDone}"
