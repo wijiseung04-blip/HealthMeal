@@ -146,11 +146,18 @@ public class PersonalGoalService {
 
 	/** 직접 추가하거나 고친다 (같은 영양소면 고침). 오류 문구 또는 null */
 	public String saveGoal(String username, String nutrient, GoalType type, Double min, Double max, int priority) {
+		return saveGoal(username, nutrient, type, min, max, priority, null);
+	}
+
+	/** editId: 고치는 목표의 id (null이면 추가). 같은 영양소의 목표는 하나뿐이라 그 영양소 목표도 바꾼다 */
+	public String saveGoal(String username, String nutrient, GoalType type, Double min, Double max, int priority, Long editId) {
 		if (!GoalRules.UNITS.containsKey(nutrient)) return "목표로 정할 수 없는 영양소입니다.";
 		if ((type != GoalType.MIN && (max == null || max <= 0)) || (type != GoalType.MAX && (min == null || min <= 0))) return "값을 입력하세요.";
 		if (type == GoalType.RANGE && min >= max) return "범위의 아래값이 위값보다 작아야 합니다.";
 		Long memberId = memberRepository.findByUsername(username).orElseThrow().getId();
 		jdbc.update("DELETE FROM nutrition_goal_items WHERE member_id = ? AND nutrient = ?", memberId, nutrient);
+		// 고치는 중이면 원래 목표도 지운다 (영양소를 바꾼 경우). member_id 조건으로 남의 목표는 못 지운다
+		if (editId != null) jdbc.update("DELETE FROM nutrition_goal_items WHERE id = ? AND member_id = ?", editId, memberId);
 		// 고른 순위 앞에 끼워 넣는다
 		insert(memberId, nutrient, type, type == GoalType.MAX ? null : min, type == GoalType.MIN ? null : max, Math.max(1, priority) * 10 - 5,
 				"USER", "직접 정한 목표");

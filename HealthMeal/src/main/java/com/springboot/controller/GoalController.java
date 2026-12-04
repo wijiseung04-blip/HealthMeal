@@ -64,8 +64,16 @@ public class GoalController {
 
 
 	@GetMapping("/goals")
-	public String goals(Principal principal, Model model) {
-		model.addAttribute("personal", service.personal(principal.getName()));
+	public String goals(@RequestParam(name = "edit", required = false) Long edit, Principal principal, Model model) {
+		var personal = service.personal(principal.getName());
+		model.addAttribute("personal", personal);
+		// ?edit={목표 id}: 아래 "목표 추가·수정" 폼에 그 목표 값을 미리 채운다 (순위 = 지금 몇 번째인지)
+		for (int i = 0; i < personal.goals().size(); i++) {
+			if (personal.goals().get(i).id().equals(edit)) {
+				model.addAttribute("editGoal", personal.goals().get(i));
+				model.addAttribute("editRank", i + 1);
+			}
+		}
 		model.addAttribute("nutrients", GoalRules.UNITS.keySet().stream().sorted().toList());
 		model.addAttribute("units", GoalRules.UNITS);
 		return "goals/goals";
@@ -85,8 +93,10 @@ public class GoalController {
 						   @RequestParam(name = "min", required = false) Double min,
 						   @RequestParam(name = "max", required = false) Double max,
 						   @RequestParam(name = "priority", defaultValue = "1") int priority,
+						   @RequestParam(name = "id", required = false) Long id,
 						   Principal principal, RedirectAttributes redirect) {
-		String error = service.saveGoal(principal.getName(), nutrient, type, min, max, priority);
+		// id가 있으면 그 목표를 고친다 (영양소를 바꿔도 원래 목표는 없어진다)
+		String error = service.saveGoal(principal.getName(), nutrient, type, min, max, priority, id);
 		redirect.addFlashAttribute(error == null ? "message" : "error", error == null ? nutrient + " 목표를 저장했습니다." : error);
 		return "redirect:/mypage/goals";
 	}

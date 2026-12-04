@@ -143,7 +143,9 @@
                             <small class="goals-reason-text" th:text="${@tr.t(g.reason)}">혈압이 기준 이상</small>
                         </td>
                         <td><small th:text="${g.preset().isPresent()} ? #{goals.usedIn(${#messages.msg('goal.' + g.preset().get().name())})} : #{goals.usedIn.meals}">저나트륨</small></td>
-                        <td>
+                        <td class="goals-actions">
+                            <!--/* 수정: 아래 폼에 이 목표 값을 채워서 연다 */-->
+                            <a class="goals-edit-button" th:href="@{/mypage/goals#goal-edit(edit=${g.id})}" th:text="#{common.edit}">수정</a>
                             <form th:action="@{/mypage/goals/{id}/delete(id=${g.id})}" method="post" class="goals-delete-form">
                                 <button type="submit" class="goals-delete-button" th:text="#{common.delete}">삭제</button>
                             </form>
@@ -155,7 +157,7 @@
     </section>
 
     <!--/* 목표 추가·수정 */-->
-    <section class="goals-panel goals-edit-panel">
+    <section class="goals-panel goals-edit-panel" id="goal-edit">
         <div class="goals-section-heading">
             <div>
                 <p class="goals-section-kicker">CUSTOMIZE YOUR GOAL</p>
@@ -163,36 +165,43 @@
             </div>
         </div>
 
+        <!--/* 수정 중이면 어떤 목표를 고치는지 알려 주고, 취소하면 빈 폼으로 */-->
+        <p class="goals-editing" th:if="${editGoal != null}">
+            <span th:text="#{goals.editing(${@tr.d(editGoal.nutrient)})}">나트륨 목표를 고치는 중입니다.</span>
+            <a th:href="@{/mypage/goals#goal-edit}" th:text="#{goals.editCancel}">수정 취소</a>
+        </p>
+
         <form th:action="@{/mypage/goals}" method="post" class="goal-form goals-custom-form">
+            <input type="hidden" name="id" th:if="${editGoal != null}" th:value="${editGoal.id}">
             <label class="goals-form-field">
                 <span th:text="#{detail.col.nutrient}">영양소</span>
                 <select name="nutrient">
-                    <option th:each="n : ${nutrients}" th:value="${n}" th:text="${@tr.d(n) + ' (' + units.get(n) + ')'}">나트륨 (mg)</option>
+                    <option th:each="n : ${nutrients}" th:value="${n}" th:selected="${editGoal != null and editGoal.nutrient == n}" th:text="${@tr.d(n) + ' (' + units.get(n) + ')'}">나트륨 (mg)</option>
                 </select>
             </label>
 
             <label class="goals-form-field">
                 <span th:text="#{goals.type}">형태</span>
                 <select name="type">
-                    <option value="MAX" th:text="#{goals.type.MAX}">이하 (상한)</option>
-                    <option value="MIN" th:text="#{goals.type.MIN}">이상 (하한)</option>
-                    <option value="RANGE" th:text="#{goalType.RANGE}">범위</option>
+                    <option value="MAX" th:selected="${editGoal != null and editGoal.type.name() == 'MAX'}" th:text="#{goals.type.MAX}">이하 (상한)</option>
+                    <option value="MIN" th:selected="${editGoal != null and editGoal.type.name() == 'MIN'}" th:text="#{goals.type.MIN}">이상 (하한)</option>
+                    <option value="RANGE" th:selected="${editGoal != null and editGoal.type.name() == 'RANGE'}" th:text="#{goalType.RANGE}">범위</option>
                 </select>
             </label>
 
             <label class="goals-form-field">
                 <span th:text="#{goals.lower}">아래값</span>
-                <input type="number" step="0.1" name="min" th:placeholder="#{goals.lower.hint}">
+                <input type="number" step="0.1" name="min" th:placeholder="#{goals.lower.hint}" th:value="${editGoal?.min}">
             </label>
 
             <label class="goals-form-field">
                 <span th:text="#{goals.upper}">위값</span>
-                <input type="number" step="0.1" name="max" th:placeholder="#{goals.upper.hint}">
+                <input type="number" step="0.1" name="max" th:placeholder="#{goals.upper.hint}" th:value="${editGoal?.max}">
             </label>
 
             <label class="goals-form-field goals-priority-field">
                 <span th:text="#{goals.col.rank}">순위</span>
-                <input type="number" name="priority" min="1" value="1">
+                <input type="number" name="priority" min="1" value="1" th:value="${editRank ?: 1}">
             </label>
 
             <button type="submit" class="goals-save-button">

@@ -192,6 +192,29 @@ class HealthCheckupFlowTest {
 		assertThat(goals.getFirst()).containsEntry("NUTRIENT", "나트륨").containsEntry("MAX_VALUE", 1800.0).containsEntry("SOURCE", "USER");
 		assertThat(goals).extracting(m -> m.get("NUTRIENT")).contains("에너지", "단백질");
 
+		// 수정: 목록의 수정 버튼(?edit=id) → 폼에 값이 채워지고, 영양소를 바꿔 저장하면 원래 목표는 없어진다
+		Long sodiumId = jdbc.queryForObject("""
+				SELECT g.id FROM nutrition_goal_items g JOIN users u ON u.id = g.member_id WHERE u.username = ? AND g.nutrient = '나트륨'""",
+				Long.class, username);
+		mvc.perform(get("/mypage/goals").param("edit", String.valueOf(sodiumId)).with(user(username)))
+				.andExpect(content().string(containsString("href=\"/mypage/goals?edit=" + sodiumId + "#goal-edit\"")))
+				.andExpect(content().string(containsString("name=\"id\" value=\"" + sodiumId + "\"")))
+				.andExpect(content().string(containsString("value=\"1800.0\"")))
+				.andExpect(content().string(containsString("나트륨 목표를 고치는 중입니다")));
+		mvc.perform(post("/mypage/goals").with(csrf()).with(user(username)).param("id", String.valueOf(sodiumId))
+				.param("nutrient", "나트륨").param("type", "MAX").param("max", "1700").param("priority", "1"));
+		assertThat(jdbc.queryForObject("""
+				SELECT g.max_value FROM nutrition_goal_items g JOIN users u ON u.id = g.member_id WHERE u.username = ? AND g.nutrient = '나트륨'""",
+				Double.class, username)).isEqualTo(1700.0);
+		// 다른 회원의 목표 id를 보내도 그 목표는 지워지지 않는다
+		String other = newMember();
+		mvc.perform(post("/mypage/goals").with(csrf()).with(user(other)).param("id", String.valueOf(sodiumId))
+				.param("nutrient", "당류").param("type", "MAX").param("max", "40").param("priority", "1"));
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM nutrition_goal_items g JOIN users u ON u.id = g.member_id WHERE u.username = ? AND g.nutrient = '나트륨'",
+				Integer.class, username)).isEqualTo(1);
+		mvc.perform(post("/mypage/goals").with(csrf()).with(user(username))
+				.param("nutrient", "나트륨").param("type", "MAX").param("max", "1800").param("priority", "1"));
+
 		// 잘못된 값은 저장하지 않는다
 		mvc.perform(post("/mypage/goals").with(csrf()).with(user(username))
 						.param("nutrient", "탄수화물").param("type", "RANGE").param("min", "300").param("max", "200"))
