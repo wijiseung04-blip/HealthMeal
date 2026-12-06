@@ -117,4 +117,17 @@ class MemberControllerTest {
 						.param("password", "password123").param("passwordConfirm", "password123").param("role", "ADMIN"))
 				.andExpect(redirectedUrl("/login?signup"));
 	}
+
+	@Test
+	void 로그인하면_헤더와_마이페이지에_가입한_이름이_보이고_아이디는_마우스_설명에_남는다() throws Exception {
+		mvc.perform(post("/signup").with(csrf()).param("username", "nameuser1").param("name", "김건강")
+						.param("password", "password123").param("passwordConfirm", "password123"))
+				.andExpect(redirectedUrl("/login?signup"));
+		mvc.perform(get("/mypage").with(user("nameuser1")))
+				.andExpect(status().isOk())
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("<span>김건강</span>")))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("<h2>김건강</h2>")))
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("title=\"아이디: nameuser1\"")))
+				.andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString(">nameuser1<"))));
+	}
 }
