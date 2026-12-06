@@ -24,13 +24,13 @@
 			<a th:href="@{/signup}" th:text="#{nav.signup}">회원가입</a>
 		</th:block>
 		<th:block sec:authorize="isAuthenticated()">
-			<a th:href="@{/mypage}" class="icon-link profile-link">
+			<a th:href="@{/mypage}" class="icon-link profile-link" th:title="#{nav.account.id(${#authentication.name})}">
 				<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
 					<circle cx="12" cy="12" r="11" fill="#e4f1df"/>
 					<circle cx="12" cy="9.5" r="3.6" fill="#2a7a3b"/>
 					<path d="M5.5 19c1.2-3.4 4-4.8 6.5-4.8s5.3 1.4 6.5 4.8" fill="#2a7a3b"/>
 				</svg>
-				<span sec:authentication="name">user01</span><!--/* 10장 사용자 인증 태그 */-->
+				<span th:text="${loginName}">김건강</span><!--/* 화면에는 이름, 마우스를 올리면 인증 객체(#authentication)의 아이디 */-->
 			</a>
 			<form th:action="@{/logout}" method="post" class="inline">
 				<input type="hidden" th:name="${_csrf?.parameterName}" th:value="${_csrf?.token}">

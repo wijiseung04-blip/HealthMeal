@@ -17,7 +17,7 @@
         <aside class="mypage-sidebar" aria-label="마이페이지 메뉴" th:aria-label="#{ui.mypage.1}">
             <div class="mypage-user-mini">
                 <span class="mypage-mini-avatar" aria-hidden="true">♙</span>
-                <span th:text="${loginId}">user01</span>
+                <span th:text="${loginName}">김건강</span>
             </div>
 
             <nav class="mypage-side-nav">
@@ -60,7 +60,7 @@
 
                 <div class="mypage-profile-main">
                     <span class="mypage-card-eyebrow" th:text="#{mypage.profile}">내 프로필</span>
-                    <h2 th:text="${loginId}">user01</h2>
+                    <h2 th:text="${loginName}">김건강</h2>
 
                     <div class="mypage-profile-facts" th:if="${profile != null}" th:with="p=${personal.profile}, ref=${personal.reference}">
                         <p class="profile-fact-line">
