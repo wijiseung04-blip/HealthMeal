@@ -214,7 +214,7 @@
 | `static/css/style.css` | 전체 화면 스타일 |
 | `static/js/favorite.js` | 레시피 상세 별표 즐겨찾기(REST API 호출) |
 | `static/js/loading.js` | 파일 처리·AI 판독 중 로딩창 |
-| `static/js/nutrition-game.js` | 영양 퀴즈 게임 본체: 문제 만들기(난이도별 비율), 시간 제한, 목숨, 콤보 점수, 최고 기록(localStorage), 오답 복습, 대기 화면용 `NutriGame.end()` |
+| `static/js/nutrition-game.js` | 영양 퀴즈 게임 본체: 문제 만들기(난이도별 비율), 시간 제한, 목숨, 콤보 점수, 최고 기록(회원은 서버 `/api/game/records`, 비회원은 localStorage), 오답 복습, 대기 화면용 `NutriGame.end()` |
 | `templates/fragments/header.html` | 공통 머리말(메뉴·로그인·언어 전환, `sec:authorize`) |
 | `templates/index.html` | 홈 |
 | `templates/game.html` | 영양 퀴즈 게임 화면 |
