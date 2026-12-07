@@ -79,7 +79,7 @@ class HealthCheckupFlowTest {
 		mvc.perform(get(location).with(user(username)))
 				.andExpect(status().isOk())
 				.andExpect(content().string(containsString("저나트륨")))
-				.andExpect(content().string(containsString("고혈압 전단계")))
+				.andExpect(content().string(containsString("정상보다 높은 경계 범위")))
 				.andExpect(content().string(containsString("추출 후 수정")))
 				.andExpect(content().string(containsString("/recipes?goal=LOW_SODIUM")));
 

@@ -36,7 +36,6 @@
 				<a th:href="@{/}" th:text="#{detail.home}">홈</a> <span aria-hidden="true">&gt;</span> <a th:href="@{/recipes}" th:text="#{nav.recipes}">레시피</a>
 			</p>
 			<h1 th:text="${@tr.d(recipe.name)}">레시피 이름</h1>
-			<small class="muted" th:if="${@tr.english() and @tr.d(recipe.name) != recipe.name}" th:text="${recipe.name}">원문</small>
 
 			<div class="pills">
 				<span class="pill" th:if="${!#strings.isEmpty(recipe.category)}" th:text="${@tr.d(recipe.category)}">반찬</span>
@@ -74,7 +73,7 @@
 	<section class="detail-section" id="nutrition">
 		<h2><span th:text="#{detail.nutrition}">영양 정보</span> <small class="muted" th:text="#{detail.nutrition.basis}">레시피 전체 기준</small></h2>
 		<p class="warn" th:if="${recipe.partial()}"
-		   th:text="#{detail.partial(${recipe.totalItems}, ${recipe.computedItems}, ${#strings.listJoin(recipe.unknownItems, ', ')})}">일부만 계산</p>
+		   th:text="#{detail.partial(${recipe.totalItems}, ${recipe.computedItems}, ${@tr.t(#strings.listJoin(recipe.unknownItems, ', '))})}">일부만 계산</p>
 
 		<div class="detail-grid">
 			<div class="goal-box">

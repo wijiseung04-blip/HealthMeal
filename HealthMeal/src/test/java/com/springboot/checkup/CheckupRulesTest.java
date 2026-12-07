@@ -73,4 +73,29 @@ class CheckupRulesTest {
 		assertThat(rules.evaluate(Map.of(TestItem.FASTING_GLUCOSE, 104.0, TestItem.SYSTOLIC_BP, 130.0), Sex.F).recommendedGoals())
 				.containsExactly(NutritionGoal.LOW_SODIUM, NutritionGoal.LOW_SUGAR);
 	}
+
+	@Test
+	void 저체중은_판정하되_열량을_줄이는_목표는_만들지_않는다() {
+		var e = rules.evaluate(Map.of(TestItem.BMI, 17.9), Sex.F);
+		assertThat(judgment(e, TestItem.BMI)).isEqualTo(Judgment.LOW);
+		assertThat(e.status()).isEqualTo(ServiceStatus.MANAGEMENT_REQUIRED);
+		assertThat(e.recommendedGoals()).isEmpty();
+		var p = new com.springboot.goal.GoalRules.Profile(30, com.springboot.goal.GoalRules.Sex.F, 165.0, 48.0, com.springboot.goal.GoalRules.Activity.LOW_ACTIVE);
+		assertThat(com.springboot.goal.GoalRules.fromCheckup(e, p)).isEmpty();
+		assertThat(judgment(rules.evaluate(Map.of(TestItem.BMI, 18.5), Sex.F), TestItem.BMI)).isEqualTo(Judgment.NORMAL);
+	}
+
+	@Test
+	void HDL이_40_미만이면_질환의심으로_상담을_권한다() {
+		var e = rules.evaluate(Map.of(TestItem.HDL, 38.0), Sex.M);
+		assertThat(judgment(e, TestItem.HDL)).isEqualTo(Judgment.LOW);
+		assertThat(e.status()).isEqualTo(ServiceStatus.MEDICAL_CONSULTATION_RECOMMENDED);
+	}
+
+	@Test
+	void 혈압_120에서_139는_경계_범위로_안내한다() {
+		var e = rules.evaluate(Map.of(TestItem.SYSTOLIC_BP, 125.0, TestItem.DIASTOLIC_BP, 85.0), Sex.M);
+		assertThat(e.items()).extracting(CheckupRules.ItemJudgment::message)
+				.containsExactly("수축기 혈압이 정상보다 높은 경계 범위입니다", "이완기 혈압이 정상보다 높은 경계 범위입니다");
+	}
 }

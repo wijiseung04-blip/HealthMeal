@@ -114,4 +114,23 @@ class EnglishPagesTest {
 		org.assertj.core.api.Assertions.assertThat(leftovers).isEmpty();
 		org.assertj.core.api.Assertions.assertThat(korean).hasSizeGreaterThan(300);
 	}
+
+	/** 영어 화면의 레시피 상세·재료 대체 화면에는 한글이 하나도 없어야 한다 (언어 전환 버튼 "한국어"만 예외) */
+	@Test
+	void 영어_레시피_화면에는_한글이_보이지_않는다() throws Exception {
+		MockHttpSession s = new MockHttpSession();
+		mvc.perform(get("/").param("lang", "en").session(s));
+		List<Long> ids = jdbc.queryForList("SELECT id FROM recipes WHERE owner_id IS NULL ORDER BY id", Long.class);
+		List<String> leftovers = new ArrayList<>();
+		for (int i = 0; i < ids.size(); i += 7) {
+			for (String p : List.of("/recipes/" + ids.get(i), "/recipes/" + ids.get(i) + "/adjust?goal=LOW_SODIUM", "/recipes/" + ids.get(i) + "/adjust?goal=LOW_SAT_FAT")) {
+				String html = mvc.perform(get(p).session(s)).andReturn().getResponse().getContentAsString()
+						.replaceAll("(?s)<script.*?</script>", "").replaceAll("(?s)<!--.*?-->", "").replace(">한국어<", "><");
+				Matcher m = Pattern.compile(">([^<>]*[가-힣][^<>]*)<|(?:title|alt|aria-label|placeholder)=\"([^\"]*[가-힣][^\"]*)\"").matcher(html);
+				while (m.find()) leftovers.add(p + " → " + (m.group(1) != null ? m.group(1) : m.group(2)).strip());
+			}
+		}
+		org.assertj.core.api.Assertions.assertThat(ids).hasSizeGreaterThan(1000);
+		org.assertj.core.api.Assertions.assertThat(leftovers).isEmpty();
+	}
 }

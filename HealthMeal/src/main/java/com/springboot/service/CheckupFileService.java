@@ -1,5 +1,6 @@
 package com.springboot.service;
 
+import com.springboot.config.HealthDataCipher;
 import com.springboot.domain.CheckupFile;
 import com.springboot.domain.Member;
 import com.springboot.exception.InvalidUploadException;
@@ -8,23 +9,21 @@ import com.springboot.repository.HealthCheckupRepository;
 import com.springboot.repository.MemberRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/** 건강검진 결과 파일(PDF 또는 결과표 사진) 업로드·다운로드·삭제. 회원 본인 파일만 다룬다 */
+/** 건강검진 결과 파일(PDF 또는 결과표 사진) 업로드·다운로드·삭제. 회원 본인 파일만 다루고, 디스크에는 암호화해 저장한다 */
 @Slf4j
 @Service
 @Transactional(readOnly = true)
@@ -85,9 +84,11 @@ public class CheckupFileService {
 	private final MemberRepository memberRepository;
 	private final HealthCheckupRepository checkupRepository;
 	private final Path uploadDir;
+	private final HealthDataCipher cipher;
 
 	public CheckupFileService(CheckupFileRepository fileRepository, MemberRepository memberRepository,
-							  HealthCheckupRepository checkupRepository, @Value("${app.upload-dir}") String uploadDir) {
+							  HealthCheckupRepository checkupRepository, @Value("${app.upload-dir}") String uploadDir, HealthDataCipher cipher) {
+		this.cipher = cipher;
 		this.fileRepository = fileRepository;
 		this.memberRepository = memberRepository;
 		this.checkupRepository = checkupRepository;
@@ -108,35 +109,38 @@ public class CheckupFileService {
 		String original = cleanName(file.getOriginalFilename());
 		Kind kind = Kind.ofName(original)
 				.orElseThrow(() -> new InvalidUploadException("PDF 또는 사진(JPG·PNG·WEBP) 파일만 올릴 수 있습니다."));
+		byte[] content = file.getBytes();
 		// 확장자만 바꾼 파일을 막기 위해 내용의 서명(PDF: %PDF-, JPG: FFD8FF …)을 확인한다
-		try (InputStream in = file.getInputStream()) {
-			if (!kind.matches(in.readNBytes(12))) {
-				throw new InvalidUploadException(kind == Kind.PDF ? "PDF 형식이 아닌 파일입니다." : "사진 형식이 확장자와 맞지 않습니다.");
-			}
+		if (!kind.matches(Arrays.copyOf(content, Math.min(12, content.length)))) {
+			throw new InvalidUploadException(kind == Kind.PDF ? "PDF 형식이 아닌 파일입니다." : "사진 형식이 확장자와 맞지 않습니다.");
 		}
 		Member member = memberRepository.findByUsername(username).orElseThrow();
 		Files.createDirectories(uploadDir);
 		String stored = UUID.randomUUID() + kind.extension; // 원래 이름은 경로에 쓰지 않는다
-		try (InputStream in = file.getInputStream()) {
-			Files.copy(in, uploadDir.resolve(stored), StandardCopyOption.REPLACE_EXISTING);
-		}
+		Files.write(uploadDir.resolve(stored), cipher.encryptFile(content, stored)); // 디스크에는 암호문만 남긴다
 		CheckupFile saved = fileRepository.save(new CheckupFile(member, original, stored, file.getSize()));
 		log.info("검진 파일 업로드: memberId={}, fileId={}, size={}", member.getId(), saved.getId(), saved.getSize());
 		return saved;
 	}
 
-	public Optional<Download> download(String username, Long id) {
-		return fileRepository.findByIdAndMemberUsername(id, username)
-				.map(f -> new Download(new FileSystemResource(uploadDir.resolve(f.getStoredName())), f.getOriginalName(), f.getSize(),
-						Kind.ofStored(f.getStoredName())))
-				.filter(d -> d.resource().exists());
+	/** 본인 파일을 복호화해 내려받기 (복호화한 내용은 메모리에만 둔다) */
+	public Optional<Download> download(String username, Long id) throws IOException {
+		Optional<CheckupFile> f = fileRepository.findByIdAndMemberUsername(id, username);
+		if (f.isEmpty()) return Optional.empty();
+		Optional<byte[]> content = decrypted(f.get());
+		return content.map(b -> new Download(new ByteArrayResource(b), f.get().getOriginalName(), b.length, Kind.ofStored(f.get().getStoredName())));
 	}
 
-	/** 본인 파일의 내용 (수치 추출용) */
+	/** 본인 파일의 복호화한 내용 (수치 추출·AI 판독용) */
 	public Optional<byte[]> readBytes(String username, Long id) throws IOException {
 		Optional<CheckupFile> f = fileRepository.findByIdAndMemberUsername(id, username);
-		if (f.isEmpty() || !Files.exists(uploadDir.resolve(f.get().getStoredName()))) return Optional.empty();
-		return Optional.of(Files.readAllBytes(uploadDir.resolve(f.get().getStoredName())));
+		return f.isEmpty() ? Optional.empty() : decrypted(f.get());
+	}
+
+	private Optional<byte[]> decrypted(CheckupFile f) throws IOException {
+		Path path = uploadDir.resolve(f.getStoredName());
+		if (!Files.exists(path)) return Optional.empty();
+		return Optional.of(cipher.decryptFile(Files.readAllBytes(path), f.getStoredName()));
 	}
 
 	public Optional<CheckupFile> find(String username, Long id) {

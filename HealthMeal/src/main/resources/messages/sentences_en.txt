@@ -46,9 +46,9 @@
 # ---- 검진 판정 (checkup-rules.csv) ----
 정상 범위	Normal range
 수축기 혈압이 고혈압 의심 범위입니다	Systolic blood pressure is in the suspected hypertension range
-수축기 혈압이 고혈압 전단계입니다	Systolic blood pressure is in the prehypertension range
+수축기 혈압이 정상보다 높은 경계 범위입니다	Systolic blood pressure is in the borderline range, above normal
 이완기 혈압이 고혈압 의심 범위입니다	Diastolic blood pressure is in the suspected hypertension range
-이완기 혈압이 고혈압 전단계입니다	Diastolic blood pressure is in the prehypertension range
+이완기 혈압이 정상보다 높은 경계 범위입니다	Diastolic blood pressure is in the borderline range, above normal
 공복혈당이 당뇨병 의심 범위입니다	Fasting glucose is in the suspected diabetes range
 공복혈당이 공복혈당장애(당뇨병 전단계) 범위입니다	Fasting glucose is in the impaired fasting glucose (prediabetes) range
 당화혈색소가 당뇨병 의심 범위입니다	HbA1c is in the suspected diabetes range
@@ -62,6 +62,7 @@ LDL 콜레스테롤이 경계 범위입니다	LDL cholesterol is borderline
 HDL 콜레스테롤이 낮습니다	HDL cholesterol is low
 체질량지수가 비만 범위입니다	BMI is in the obese range
 체질량지수가 과체중 범위입니다	BMI is in the overweight range
+체질량지수가 저체중 범위입니다	BMI is in the underweight range
 허리둘레가 복부비만 기준 이상입니다	Waist circumference is above the abdominal obesity cutoff
 AST(간기능) 수치가 높습니다	AST (liver function) is high
 AST(간기능) 수치가 경계 범위입니다	AST (liver function) is borderline

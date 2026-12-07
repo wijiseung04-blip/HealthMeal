@@ -18,7 +18,7 @@
 |---|---|
 | `SecurityConfig.java` | 스프링 시큐리티: 비회원 허용 경로(홈·가입·로그인·레시피 조회·식사 조합·영양 퀴즈), 폼 로그인/로그아웃, CSRF. 데이터 적재 프로그램(웹 없이 실행)에서는 꺼진다 |
 | `PasswordConfig.java` | 비밀번호 암호화기(BCrypt) 빈 |
-| `HealthDataCipher.java` | 검진 수치(민감정보) 컬럼 암호화. AES-256-GCM, 값마다 임의 IV, 키는 환경변수 `HEALTH_DATA_KEY` |
+| `HealthDataCipher.java` | 검진 수치(민감정보) 컬럼과 올린 검진 파일 암호화. AES-256-GCM, 값·파일마다 임의 IV, 키는 환경변수 `HEALTH_DATA_KEY` |
 | `MessageConfig.java` | 8장 다국어: 세션 로케일(기본 한국어), `?lang=ko` / `?lang=en` 으로 변경 |
 | `ValidationConfig.java` | 9장: 제약 애너테이션의 `message="{키}"`를 현재 로케일 메시지 리소스에서 가져온다 |
 | `LoggingConfig.java` | 12장: `MonitoringInterceptor`를 정적 파일 외 모든 요청에 등록 |

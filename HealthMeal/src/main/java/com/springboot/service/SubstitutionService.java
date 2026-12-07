@@ -217,7 +217,7 @@ public class SubstitutionService {
 				// 규칙이 유지하려는 조리 역할과 이 레시피에서의 역할이 다르면 쓰지 않는다 (반죽의 버터 ≠ 볶음 버터)
 				if (!rule.roles().isEmpty() && !rule.roles().contains(lineRole)) {
 					pending.add(new PendingOption(l.rawText(), desc + " — 이 레시피에서는 '" + lineRole.label() + "' 역할이라 적용하지 않음 (규칙: "
-							+ String.join("·", rule.roles().stream().map(IngredientAnalysis.CulinaryRole::label).toList()) + ")"));
+							+ String.join(" · ", rule.roles().stream().map(IngredientAnalysis.CulinaryRole::label).toList()) + ")"));
 					continue;
 				}
 				// 기본은 같은 중량(1:1). 허용 범위 밖이면 범위 안으로 맞춘다
