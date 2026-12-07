@@ -30,6 +30,7 @@ class CheckupFileTest {
 	@Autowired MockMvc mvc;
 	@Autowired MemberService memberService;
 	@Autowired CheckupFileRepository fileRepository;
+	@org.springframework.beans.factory.annotation.Value("${app.upload-dir}") String uploadDir;
 
 	private static final byte[] PDF = "%PDF-1.4\n% 검진 결과 테스트\n%%EOF".getBytes(StandardCharsets.UTF_8);
 
@@ -72,6 +73,11 @@ class CheckupFileTest {
 				.andExpect(content().contentType("application/pdf"))
 				.andExpect(header().string("Content-Disposition", containsString("attachment")))
 				.andExpect(content().bytes(PDF));
+
+		// 디스크에는 원본 PDF가 아니라 암호문만 있다
+		byte[] onDisk = java.nio.file.Files.readAllBytes(java.nio.file.Path.of(uploadDir).toAbsolutePath().resolve(saved.getFirst().getStoredName()));
+		assertThat(new String(onDisk, 0, 4, StandardCharsets.US_ASCII)).isEqualTo("HMv1");
+		assertThat(new String(onDisk, StandardCharsets.ISO_8859_1)).doesNotContain("%PDF");
 	}
 
 	@Test

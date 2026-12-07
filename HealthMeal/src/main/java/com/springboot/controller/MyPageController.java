@@ -62,7 +62,7 @@ public class MyPageController {
 	}
 
 	@GetMapping("/checkups/{id}/file")
-	public ResponseEntity<Resource> download(@PathVariable("id") Long id, Principal principal) {
+	public ResponseEntity<Resource> download(@PathVariable("id") Long id, Principal principal) throws IOException {
 		return fileService.download(principal.getName(), id)
 				.map(d -> ResponseEntity.ok()
 						.contentType(MediaType.parseMediaType(d.kind().mimeType()))

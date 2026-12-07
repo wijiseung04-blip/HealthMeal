@@ -449,7 +449,7 @@ MySQL의 `foods`, `nutrition_definitions`, `food_nutrients`, `data_versions`에 
 | 내 검진 파일 다운로드·삭제 | `GET /mypage/checkups/{id}/file`, `POST /mypage/checkups/{id}/delete` | 본인만 (다른 회원 파일은 404) |
 
 - 업로드 검증: 확장자(`.pdf`·`.jpg`·`.png`·`.webp`) + 파일 내용의 서명(PDF `%PDF-`, JPEG `FFD8FF` 등)이 맞아야 하고 10MB 이하
-- 저장: 공개 폴더 밖 `uploads/`(환경변수 `UPLOAD_DIR`로 변경)에 임의 이름(UUID)으로 저장, 원래 이름은 DB에만 보관
+- 저장: 공개 폴더 밖 `uploads/`(환경변수 `UPLOAD_DIR`로 변경)에 임의 이름(UUID)으로 저장, 원래 이름은 DB에만 보관. 파일 내용은 `HEALTH_DATA_KEY`로 AES-256-GCM 암호화해 저장하고(저장 이름을 AAD로 묶음), 내려받기·수치 추출 때만 메모리에서 복호화한다. 암호화 기능 전에 올린 평문 파일도 그대로 읽는다
 - CSV는 UTF-8(BOM)이라 엑셀에서 한글이 깨지지 않는다
 
 ## 건강검진 수치 추출과 영양 목표 추천
@@ -471,8 +471,8 @@ MySQL의 `foods`, `nutrition_definitions`, `food_nutrients`, `data_versions`에 
   - 판독은 **백그라운드 작업**: 동의 후 대기 화면(`/mypage/health/ai/wait`, PDF와 같은 화면·같은 게임)이 2초마다 상태를 묻고, 끝나면 알림과 결과 버튼(항상 버튼을 눌러야 확인 폼으로). 화면을 닫아도 계속되며 최대 5분
   - 큰 사진은 긴 변 1600px JPEG로 줄여 보내고, 생각 단계를 낮춰(`thinkingLevel: low`) 응답을 줄인다. 같은 회원은 한 번에 하나, 성공한 결과는 30분간 메모리에 두어 다시 눌러도 재전송하지 않음
   - 실패 안내: 분당 한도(429, 알려 준 시간만큼 기다려 재시도), 혼잡(503), 시간 초과, 키 오류
-- **암호화**: 검진 수치는 AES-256-GCM으로 암호화해 저장. 키는 환경변수 `HEALTH_DATA_KEY`(32바이트 Base64). `application.properties`의 기본 키는 로컬 개발용
-- 판정·추천: `src/main/resources/checkup-rules.csv` (국민건강보험공단 일반건강검진 판정 기준 등 요약, **원문 대조 후 사용**). 질환 의심 범위면 의료기관 상담 안내를 먼저, 신장 수치 이상이면 단백질 증가 추천 안 함. 추천 목표는 `/recipes?goal=...`로 레시피 화면까지 이어진다
+- **암호화**: 검진 수치와 올린 검진 파일(PDF·사진)은 AES-256-GCM으로 암호화해 저장. 키는 환경변수 `HEALTH_DATA_KEY`(32바이트 Base64). `application.properties`의 기본 키는 로컬 개발용
+- 판정·추천: `src/main/resources/checkup-rules.csv` (보건복지부 고시 「건강검진 실시기준」 별표 4 기본, 당화혈색소는 대한당뇨병학회, 체질량지수·허리둘레 단계는 대한비만학회 기준, **원문 대조 후 사용**). 질환 의심 범위(HDL 40 미만 포함)면 의료기관 상담 안내를 먼저, 신장 수치 이상이면 단백질 증가 추천 안 함, 저체중(BMI 18.5 미만)은 판정만 하고 열량을 줄이는 목표는 만들지 않음. 추천 목표는 `/recipes?goal=...`로 레시피 화면까지 이어진다
 - 단독 실행 추출기 (웹과 별도 프로그램):
 
 ```bash

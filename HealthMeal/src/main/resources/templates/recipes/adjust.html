@@ -132,7 +132,7 @@
 					<td th:text="${@tr.t(l.rawText)}">돼지고기 200g</td>
 					<td th:text="${@tr.t(suggestions.roles[st.index])}">주 단백질</td>
 					<td><span th:text="${#messages.msg('culinary.' + a.culinary.name())}">주재료</span>
-						<small class="muted" th:if="${a.evidence != null}" th:title="${a.evidence}" th:text="#{adjust.evidence}">· 근거 문장</small></td>
+						<small class="muted" th:if="${a.evidence != null and !@tr.english()}" th:title="${a.evidence}" th:text="#{adjust.evidence}">· 근거 문장</small></td>
 					<td th:text="${#messages.msg('nutritionRole.' + a.nutrition.name())}">단백질</td>
 				</tr>
 				</tbody>

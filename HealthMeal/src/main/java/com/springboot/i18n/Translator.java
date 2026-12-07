@@ -68,7 +68,12 @@ public class Translator {
 	/** 서버가 만든 문장 번역 (영어가 아니면 그대로) */
 	public String t(String text) {
 		if (text == null || !english() || !hasHangul(text)) return text;
-		return translate(text, 0);
+		return withoutKoreanQuote(translate(text, 0));
+	}
+
+	/** "조리 역할 — “한국어 조리 문장”": 인용한 조리 문장은 번역이 없으므로 영어 화면에서는 뺀다 */
+	private static String withoutKoreanQuote(String s) {
+		return hasHangul(s) ? s.replaceAll("\\s*—\\s*“[^”]*[가-힣][^”]*”", "") : s;
 	}
 
 	/** 데이터 이름 번역 (영어가 아니면 그대로, 번역이 없으면 원문) */
@@ -120,6 +125,10 @@ public class Translator {
 		if (s.contains(" → ")) {
 			return String.join(" → ", Arrays.stream(s.split(" → ")).map(p -> translate(p, depth + 1)).toList());
 		}
+		// "저염간장 4g + 소금 0.5g": 함께 바꾼 재료는 따로 번역한다
+		if (s.contains(" + ")) {
+			return String.join(" + ", Arrays.stream(s.split(" \\+ ")).map(p -> translate(p, depth + 1)).toList());
+		}
 		String name = data.get(s);
 		if (name != null) return name;
 		for (Rule r : rules) {
@@ -131,8 +140,9 @@ public class Translator {
 		}
 		// 문장 틀에 없으면: " · " 나 ", " 로 이어진 조각을 각각 번역해 본다
 		for (String sep : List.of(" · ", " / ", "; ", ", ")) {
-			if (s.contains(sep)) {
-				return String.join(sep, Arrays.stream(s.split(Pattern.quote(sep))).map(p -> translate(p, depth + 1)).toList());
+			List<String> pieces = splitOutsideParens(s, sep);
+			if (pieces.size() > 1) {
+				return String.join(sep, pieces.stream().map(p -> translate(p, depth + 1)).toList());
 			}
 		}
 		String named = dataName(s);
@@ -147,9 +157,9 @@ public class Translator {
 	/** 재료 한 줄 → 이름은 데이터 번역, 양·단위는 사전 ("Cherry tomato 150 g (5 pc)"). 이름 번역이 없으면 원문 */
 	private String ingredient(String raw) {
 		Matcher m = LINE.matcher(raw.strip());
-		if (!m.matches()) return raw;
+		if (!m.matches()) return glued(raw);
 		String name = dataName(m.group(1));
-		if (hasHangul(name)) return raw;
+		if (hasHangul(name)) return glued(raw);
 		String rest = m.group(2).strip(), paren = null;
 		int open = rest.indexOf('(');
 		if (open > 0 && rest.endsWith(")")) {
@@ -157,10 +167,70 @@ public class Translator {
 			rest = rest.substring(0, open).strip();
 		}
 		String amount = quantity(rest);
-		if (amount == null) return raw;
+		if (amount == null) return glued(raw);
 		String extra = paren == null ? null : quantity(paren);
 		// 괄호 속을 옮길 수 없으면(사전에 없는 단위·설명) 괄호는 뺀다: 주된 양은 앞에 있다
 		return name + " " + amount + (extra == null ? "" : " (" + extra + ")");
+	}
+
+	/** 괄호 밖에 있는 구분자로만 나눈다 ("파프리카(빨강, 노랑 각 1개), 소금"은 두 조각) */
+	private static List<String> splitOutsideParens(String s, String sep) {
+		List<String> out = new ArrayList<>();
+		int depth = 0, from = 0;
+		for (int i = 0; i < s.length(); i++) {
+			char c = s.charAt(i);
+			if (c == '(') depth++;
+			else if (c == ')') depth = Math.max(0, depth - 1);
+			else if (depth == 0 && s.startsWith(sep, i)) {
+				out.add(s.substring(from, i));
+				from = i + sep.length();
+				i = from - 1;
+			}
+		}
+		out.add(s.substring(from));
+		return out;
+	}
+
+	/** 양 앞의 숫자+단위 ("15g", "1/2작은술", "2 큰술") */
+	private static final Pattern NUMBER_UNIT = Pattern.compile("([0-9][0-9./~×x½⅓⅔¼¾]*)\\s*([가-힣]+)");
+
+	/**
+	 * 이름과 양이 붙어 있거나 괄호로 감싼 줄 ("소금(0.2g)", "황태(채) 15g(10개)", "소금적당량"):
+	 * 앞에서부터 가장 긴 번역된 재료 이름을 찾고, 나머지 양은 단위 사전으로 옮긴다.
+	 * 이름을 못 찾으면 원문, 양을 옮길 수 없으면 이름만 (계산 중량은 옆 칸에 있다)
+	 */
+	private String glued(String raw) {
+		// "(토핑) 버터10g", "(양념) 저염간장 1g": 앞의 구역 표시는 영어 화면에서 뺀다
+		String s = key(raw).replaceFirst("^\\([^()]*[가-힣][^()]*\\)\\s*", "");
+		for (int end = Math.min(s.length(), 40); end > 0; end--) {
+			String head = s.substring(0, end).strip();
+			String name = data.get(head);
+			if (name == null || hasHangul(name)) continue;
+			String rest = s.substring(end).strip();
+			if (rest.isEmpty()) return name;
+			String amount = amounts(rest);
+			// 이름 바로 뒤가 띄어쓰기·괄호·숫자면 이름이 끝난 것: 양을 옮길 수 없어도 이름은 보여 준다
+			boolean nameEnds = rest.matches("^[0-9(].*") || Character.isWhitespace(s.charAt(end)) || units.containsKey(rest.split("[\\s(]")[0]);
+			if (amount == null && !nameEnds) continue;
+			return amount == null || amount.isEmpty() ? name : name + " " + amount;
+		}
+		return raw;
+	}
+
+	/** "(0.2g)" → "(0.2 g)", "15g(10개)" → "15 g (10 pc)", "적당량" → "as needed". 한국어가 남는 괄호는 빼고, 그래도 남으면 null */
+	private String amounts(String rest) {
+		String out = NUMBER_UNIT.matcher(rest).replaceAll(r -> {
+			String unit = units.get(r.group(2));
+			return Matcher.quoteReplacement(unit == null ? r.group() : r.group(1) + " " + unit);
+		});
+		out = out.replaceAll("([0-9])([A-Za-z])", "$1 $2");
+		Matcher word = Pattern.compile("[가-힣]+").matcher(out);
+		StringBuilder sb = new StringBuilder();
+		while (word.find()) word.appendReplacement(sb, Matcher.quoteReplacement(units.getOrDefault(word.group(), word.group())));
+		word.appendTail(sb);
+		out = sb.toString().replaceAll("\\([^()]*[가-힣][^()]*\\)", "").replaceAll("(\\S)\\(", "$1 (");
+		out = out.replaceAll("\\s+", " ").strip();
+		return hasHangul(out) ? null : out;
 	}
 
 	/** "150g" → "150 g", "1/3작은술" → "1/3 tsp", "약간" → "a little". 옮길 수 없으면 null */

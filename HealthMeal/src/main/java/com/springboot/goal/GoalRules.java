@@ -107,7 +107,7 @@ public final class GoalRules {
 		if (abnormal(j, TestItem.SYSTOLIC_BP) || abnormal(j, TestItem.DIASTOLIC_BP)) {
 			out.add(new Item(SODIUM, GoalType.MAX, null, SODIUM_BP, 0, "혈압이 기준 이상이라 나트륨을 하루 2,000mg 이하로"));
 		}
-		boolean weight = abnormal(j, TestItem.BMI) || abnormal(j, TestItem.WAIST);
+		boolean weight = over(j, TestItem.BMI) || over(j, TestItem.WAIST); // 저체중(LOW)은 열량을 줄이지 않는다
 		boolean tg = abnormal(j, TestItem.TRIGLYCERIDE);
 		if ((weight || tg) && ref.energy() != null) {
 			double floor = p.sex() == Sex.M ? 1500 : 1200;
@@ -162,6 +162,12 @@ public final class GoalRules {
 		if (nutrient.equals(FIBER) && type == GoalType.MIN) return Optional.of(NutritionGoal.HIGH_FIBER);
 		if (nutrient.equals(ENERGY)) return Optional.of(NutritionGoal.LOW_CALORIE);
 		return Optional.empty();
+	}
+
+	/** 기준보다 높은 쪽 (경계·높음)만: 체질량지수 저체중은 해당하지 않는다 */
+	private static boolean over(Map<TestItem, Judgment> j, TestItem item) {
+		Judgment v = j.get(item);
+		return v == Judgment.BORDERLINE || v == Judgment.HIGH;
 	}
 
 	private static boolean abnormal(Map<TestItem, Judgment> j, TestItem item) {
