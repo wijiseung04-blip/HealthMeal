@@ -137,7 +137,7 @@
 		return this.history.filter(function (h) { return !h.right; });
 	};
 
-	/** 최고 기록 (영양소 × 난이도별, 이 브라우저에만). 저장소를 못 쓰면 기록 없이 진행 */
+	/** 최고 기록 (영양소 × 난이도별). 저장소: 회원은 서버, 비회원은 이 브라우저. 저장소를 못 쓰면 기록 없이 진행 */
 	function Records(storage) {
 		this.storage = storage;
 	}
@@ -209,6 +209,40 @@
 	var storage = null;
 	try { storage = root.localStorage; } catch (e) { storage = null; }
 	var records = new Records(storage);
+
+	// 로그인한 회원은 최고 기록을 내 계정(서버 DB)에 저장한다. 비회원이거나 서버를 못 쓰면 이 브라우저(localStorage)에 저장
+	var CSRF = app.getAttribute('data-csrf'), CSRF_HEADER = app.getAttribute('data-csrf-header');
+
+	/** Records가 쓰는 저장소 모양(getItem·setItem)을 서버 기록으로 맞춘다. setItem은 서버에 점수를 보낸다 */
+	function serverStorage(best) {
+		var map = {};
+		Object.keys(best).forEach(function (k) { map['healthmeal.game.best.' + k] = String(best[k]); });
+		return {
+			getItem: function (key) { return Object.prototype.hasOwnProperty.call(map, key) ? map[key] : null; },
+			setItem: function (key, value) {
+				map[key] = value;
+				var parts = key.split('.'); // healthmeal.game.best.영양소.난이도
+				var headers = { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' };
+				if (CSRF && CSRF_HEADER) headers[CSRF_HEADER] = CSRF;
+				fetch(BASE + '/api/game/records', {
+					method: 'POST', headers: headers, credentials: 'same-origin',
+					body: 'nutrient=' + encodeURIComponent(parts[3]) + '&level=' + encodeURIComponent(parts[4]) + '&score=' + encodeURIComponent(value)
+				}).catch(function () { /* 저장 못 해도 게임은 계속 */ });
+			}
+		};
+	}
+
+	if (typeof fetch === 'function') {
+		fetch(BASE + '/api/game/records', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+			.then(function (r) { return r.ok ? r.json() : null; })
+			.then(function (data) {
+				if (data && data.member) {
+					records.storage = serverStorage(data.best || {});
+					updateBest();
+				}
+			})
+			.catch(function () { /* 비회원과 같이 브라우저 기록 사용 */ });
+	}
 
 	var state = {
 		nutrient: 'SODIUM', level: 'NORMAL', deck: null, game: null,
